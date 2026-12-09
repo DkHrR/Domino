@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   DOMINO // FRIENDLY SAFETY COACH
+   Light Theme, Warm Off-White (#FAF7F2), Navy Ink (#1B2540), Calm Teal (#0F6E8C)
+   Self-hosted Fraunces (Display) + Nunito (Body & Numerals)
+   ========================================================================== */
+
+:root {
+  --bg-page: #FAF7F2;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F3EFE8;
+  --bg-hover: #F7F4EE;
+
+  --text-navy: #1B2540;
+  --text-muted: #4B5568;
+  --text-soft: #5E687B;
+
+  --primary: #0F6E8C;
+  --primary-hover: #0B566E;
+  --primary-soft: #E8F4F8;
+  --primary-border: #A8D4E2;
+
+  /* AA-compliant Status Colors (Text >= 4.5:1 on chip background) */
+  --exposed-bg: #FEF0EE;
+  --exposed-border: #F2B5AE;
+  --exposed-text: #9E2118;
+  --exposed-line: #D94E41;
+
+  --partial-bg: #FEF6E6;
+  --partial-border: #EDC678;
+  --partial-text: #7A4B00;
+
+  --safer-bg: #EAF7F0;
+  --safer-border: #9CD9BA;
+  --safer-text: #14633E;
+
+  --border-card: #E6DFD5;
+  --border-strong: #D3C9BC;
+
+  --shadow-card: 0 4px 16px rgba(27, 37, 64, 0.06), 0 1px 3px rgba(27, 37, 64, 0.04);
+  --shadow-card-hover: 0 8px 24px rgba(27, 37, 64, 0.09), 0 2px 6px rgba(27, 37, 64, 0.05);
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Nunito', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-navy);
+    font-family: var(--font-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: 16px;
+  }
+}
+
+/* Friendly Typography Utilities (Sentence case, NO slashed zeros, NO monospace) */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body,
+.font-mono {
+  font-family: var(--font-body);
+  font-variant-numeric: normal;
+  font-feature-settings: normal;
+}
+
+.font-numeric {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "zero" 0;
+}
+
+/* 16px Rounded Coach Cards with soft layered shadows */
+.coach-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.3s ease-out, border-color 0.3s ease-out, background-color 0.3s ease-out;
+}
+
+.coach-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 12px Rounded Coach Buttons */
+.coach-btn {
+  border-radius: 12px;
+  transition: background-color 0.25s ease-out, border-color 0.25s ease-out, box-shadow 0.25s ease-out, transform 0.25s ease-out;
+}
+
+/* Accessible keyboard focus ring on every interactive element */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible,
+[role="checkbox"]:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2.5px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(15, 110, 140, 0.18);
+}
+
+/* Tooltip Styling (Light Coach Card) */
+.coach-tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 340px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 28px rgba(27, 37, 64, 0.14), 0 2px 6px rgba(27, 37, 64, 0.08);
+  pointer-events: none;
+  font-size: 14px;
+  color: var(--text-navy);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+/* Print Stylesheet for Emergency Card (strictly black on white) */
+@media print {
+  @page {
+    margin: 1.5cm;
+    size: A4 portrait;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: var(--font-body) !important;
+    font-size: 11pt !important;
+    line-height: 1.4 !important;
+    overflow: visible !important;
+  }
+
+  .emergency-modal-panel {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .coach-card,
+  .emergency-step-card {
+    background: #ffffff !important;
+    border: 1px solid #222222 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    color: #000000 !important;
+  }
+
+  .font-display {
+    font-family: var(--font-display) !important;
+    color: #000000 !important;
+  }
+
+  * {
+    color: #000000 !important;
+    background: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Accessibility: Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: #C9C0B4;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9E9487;
+}
+
+/* Individual settings panel container query */
+.settings-panel-container {
+  container-type: inline-size;
+}
+
+.settings-list-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@container (min-width: 560px) {
+  .settings-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

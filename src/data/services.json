@@ -1,0 +1,511 @@
+{
+  "nodes": [
+    {
+      "id": "phone_number",
+      "name": "Your phone number (SIM)",
+      "category": "core",
+      "resetVia": [],
+      "supportedProtections": [
+        "carrier_swap_protection",
+        "sim_pin"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "primary_email",
+      "name": "Primary Email (Gmail)",
+      "category": "identity",
+      "aliases": [
+        "gmail"
+      ],
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "category": "communication",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "category": "social",
+      "resetVia": [
+        "phone_otp",
+        "email_link",
+        "other_account:facebook"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "category": "social",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "phonepe",
+      "name": "PhonePe",
+      "category": "financial",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "upi_daily_limit"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": true,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "google_pay",
+      "name": "Google Pay",
+      "category": "financial",
+      "resetVia": [
+        "phone_otp",
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [
+        "upi_daily_limit"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": true,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "paytm",
+      "name": "Paytm",
+      "category": "financial",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "upi_daily_limit"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": true,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "bank_mobile_app",
+      "name": "Bank Mobile App",
+      "category": "financial",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": true,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "net_banking",
+      "name": "Net Banking",
+      "category": "financial",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": false,
+      "secondSecret": true,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "digilocker",
+      "name": "DigiLocker",
+      "category": "identity",
+      "resetVia": [
+        "phone_otp",
+        "other_account:maadhaar"
+      ],
+      "supportedProtections": [
+        "strong_2fa"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "maadhaar",
+      "name": "mAadhaar",
+      "category": "identity",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon India",
+      "category": "commerce",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "flipkart",
+      "name": "Flipkart",
+      "category": "commerce",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "swiggy",
+      "name": "Swiggy",
+      "category": "commerce",
+      "resetVia": [
+        "phone_otp",
+        "email_link",
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "zomato",
+      "name": "Zomato",
+      "category": "commerce",
+      "resetVia": [
+        "phone_otp",
+        "email_link",
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "ola_uber",
+      "name": "Ola / Uber",
+      "category": "transport",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "category": "work",
+      "resetVia": [
+        "email_link",
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "x",
+      "name": "X (Twitter)",
+      "category": "social",
+      "resetVia": [
+        "email_link",
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "category": "communication",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": "",
+      "usesPassword": false
+    },
+    {
+      "id": "apple_id",
+      "name": "Apple ID",
+      "category": "identity",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "microsoft_account",
+      "name": "Microsoft Account",
+      "category": "work",
+      "resetVia": [
+        "email_link",
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "strong_2fa",
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": false,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "google_drive",
+      "name": "Google Drive",
+      "category": "work",
+      "resetVia": [
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [
+        "strong_2fa"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "irctc",
+      "name": "IRCTC",
+      "category": "transport",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "epfo",
+      "name": "EPFO (UAN)",
+      "category": "identity",
+      "resetVia": [
+        "phone_otp"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": false,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "category": "entertainment",
+      "resetVia": [
+        "email_link",
+        "phone_otp"
+      ],
+      "supportedProtections": [
+        "separate_recovery_email"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "google_classroom",
+      "name": "Google Classroom",
+      "category": "work",
+      "resetVia": [
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "google_meet",
+      "name": "Google Meet",
+      "category": "communication",
+      "resetVia": [
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "category": "communication",
+      "resetVia": [
+        "email_link",
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [
+        "strong_2fa"
+      ],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "school_portal",
+      "name": "School portal (varies by school)",
+      "category": "work",
+      "resetVia": [
+        "phone_otp",
+        "email_link"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "diksha",
+      "name": "DIKSHA",
+      "category": "work",
+      "resetVia": [
+        "phone_otp",
+        "email_link",
+        "other_account:primary_email"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    },
+    {
+      "id": "microsoft_teams",
+      "name": "Microsoft Teams",
+      "category": "communication",
+      "resetVia": [
+        "other_account:microsoft_account",
+        "email_link"
+      ],
+      "supportedProtections": [],
+      "loggedInOnPhone": true,
+      "secondSecret": false,
+      "verified": false,
+      "sourceNote": ""
+    }
+  ]
+}

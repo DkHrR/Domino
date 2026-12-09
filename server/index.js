@@ -1,0 +1,412 @@
+import express from 'express';
+import cors from 'cors';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import { loadEnvConfig, scrubApiKey, getAiDiagnosisLine, sliceExistingNodeIdsForServer } from './env.js';
+import { validateAppDraft } from '../src/engine/appValidator.ts';
+import {
+  generateAttackSpecificExplanation,
+} from '../src/engine/explainerTemplates.ts';
+import { validateExplainerOutput } from '../src/engine/explainerValidator.ts';
+import {
+  sanitizeDraftAppInput,
+  sanitizeExplainInput,
+} from '../src/engine/inputSanitizer.ts';
+
+const envConfig = loadEnvConfig();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.resolve(__dirname, '../dist');
+
+const isOffline =
+  process.argv.includes('--offline') || process.env.DOMINO_OFFLINE === 'true';
+
+const app = express();
+const PORT = envConfig.port || 3001;
+const GEMINI_API_KEY = isOffline ? null : envConfig.apiKey || null;
+const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
+
+// 1. Request body limit: max 10 KB
+app.use(express.json({ limit: '10kb' }));
+
+// 2. CORS only for Vite dev origin and local loopback
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  `http://localhost:${PORT}`,
+  `http://127.0.0.1:${PORT}`,
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like same-origin mobile apps, curl, or server-to-server)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Blocked by CORS'));
+      }
+    },
+  })
+);
+
+// 3. In-memory Rate Limiting: 20 requests per minute per IP
+const rateLimitMap = new Map();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX = 20;
+
+app.use('/api', (req, res, next) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const clientData = rateLimitMap.get(ip) || { timestamps: [] };
+
+  // Filter timestamps within the sliding 1-minute window
+  clientData.timestamps = clientData.timestamps.filter(
+    (t) => now - t < RATE_LIMIT_WINDOW_MS
+  );
+
+  if (clientData.timestamps.length >= RATE_LIMIT_MAX) {
+    return res.status(429).json({
+      error: 'Rate limit exceeded: maximum 20 requests per minute allowed',
+    });
+  }
+
+  clientData.timestamps.push(now);
+  rateLimitMap.set(ip, clientData);
+  next();
+});
+
+// Helper: Safely redacts API key from text or URL for logging
+function redactKey(str) {
+  return scrubApiKey(str, GEMINI_API_KEY || '');
+}
+
+// ----------------------------------------------------
+// GET /api/health
+// ----------------------------------------------------
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    aiConfigured: Boolean(GEMINI_API_KEY && GEMINI_MODEL),
+    model: GEMINI_MODEL,
+    offline: isOffline,
+  });
+});
+
+// ----------------------------------------------------
+// GET /api/selftest
+// Makes one tiny live Gemini call and returns { ok, httpStatus, model, errorMessage? }
+// Never includes the key anywhere. Logs non-200 responses to console.
+// ----------------------------------------------------
+app.get('/api/selftest', async (req, res) => {
+  if (!GEMINI_API_KEY) {
+    return res.json({
+      ok: false,
+      httpStatus: 0,
+      model: GEMINI_MODEL,
+      errorMessage: 'No key configured',
+      diagnosis: getAiDiagnosisLine({ ok: false, httpStatus: 0, errorMessage: 'No key configured' }),
+    });
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'ping' }] }],
+        generationConfig: { maxOutputTokens: 1 },
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (response.ok) {
+      return res.json({
+        ok: true,
+        httpStatus: response.status,
+        model: GEMINI_MODEL,
+        diagnosis: 'OK.',
+      });
+    }
+
+    const rawError = await response.text();
+    const redacted = redactKey(rawError);
+    console.warn(`[GEMINI SELFTEST NON-200 ${response.status}]`, redacted.slice(0, 200));
+
+    let shortReason = `HTTP ${response.status}`;
+    let errorStatus;
+    let errorReason;
+    try {
+      const parsed = JSON.parse(redacted);
+      if (parsed.error?.message) {
+        shortReason = parsed.error.message.slice(0, 100);
+      }
+      if (typeof parsed.error?.status === 'string') {
+        errorStatus = parsed.error.status;
+      }
+      if (Array.isArray(parsed.error?.details)) {
+        const detailWithReason = parsed.error.details.find(
+          (d) => typeof d?.reason === 'string'
+        );
+        if (detailWithReason) {
+          errorReason = detailWithReason.reason;
+        }
+      }
+    } catch (_) {}
+
+    return res.json({
+      ok: false,
+      httpStatus: response.status,
+      model: GEMINI_MODEL,
+      errorMessage: shortReason,
+      errorStatus,
+      errorReason,
+      diagnosis: getAiDiagnosisLine({
+        ok: false,
+        httpStatus: response.status,
+        errorStatus,
+        errorReason,
+        errorMessage: shortReason,
+      }),
+    });
+  } catch (err) {
+    const msg = redactKey(err.message);
+    console.warn('[GEMINI SELFTEST ERROR]', msg);
+    return res.json({
+      ok: false,
+      httpStatus: 0,
+      model: GEMINI_MODEL,
+      errorMessage: msg,
+      diagnosis: getAiDiagnosisLine({ ok: false, httpStatus: 0, errorMessage: msg }),
+    });
+  }
+});
+
+// ----------------------------------------------------
+// POST /api/draft-app
+// Input hygiene: appName max 40 chars, letters/digits/space and . - & only.
+// Returns source: "ai" ONLY when Gemini really answered and passed validation.
+// Otherwise returns { success: false, reason: "ai_unavailable" }.
+// ----------------------------------------------------
+app.post('/api/draft-app', async (req, res) => {
+  const sanitizeResult = sanitizeDraftAppInput(req.body);
+  if (!sanitizeResult.valid) {
+    return res.status(400).json({
+      success: false,
+      error: sanitizeResult.error,
+    });
+  }
+
+  const { appName, existingNodeIds } = sanitizeResult.data;
+
+  if (GEMINI_API_KEY && GEMINI_MODEL) {
+    const prompt = `You are an expert security auditor of mobile apps and web services in India.
+Analyze the account recovery architecture of the service: "${appName}".
+Return a JSON object conforming strictly to this vocabulary:
+- "name": string (official clean name of the service, e.g. "Zerodha Kite")
+- "category": one of exactly ["financial", "identity", "communication", "social", "commerce", "transport", "work", "entertainment", "core"]
+- "resetVia": array containing ONLY items from ["phone_otp", "email_link", "other_account:<id>"] where other_account must ONLY be one of existing ids: ${JSON.stringify(sliceExistingNodeIdsForServer(existingNodeIds))}
+- "supportedProtections": array containing ONLY items from ["strong_2fa", "separate_recovery_email", "upi_daily_limit"] that this app actually supports
+- "secondSecret": boolean (true if high-value transactions require a secondary MPIN, UPI PIN, or transaction password)
+- "loggedInOnPhone": boolean (true if commonly kept logged in on a smartphone app)
+
+Output raw JSON ONLY. No markdown fences, no explanatory text.`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.1,
+          },
+        }),
+        signal: AbortSignal.timeout(7500),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (candidateText) {
+          const parsed = JSON.parse(candidateText);
+          const validation = validateAppDraft(parsed, existingNodeIds);
+          if (validation.success && validation.data) {
+            return res.json({
+              success: true,
+              draft: validation.data,
+              source: 'ai',
+            });
+          }
+        }
+      } else {
+        const rawError = await response.text();
+        console.warn(`[GEMINI DRAFT NON-200 ${response.status}]`, redactKey(rawError).slice(0, 200));
+      }
+    } catch (err) {
+      console.warn('[GEMINI DRAFT ERROR]', redactKey(err.message));
+    }
+  }
+
+  // Non-AI fallback: Return honest failure so frontend displays MANUAL entry form
+  return res.json({
+    success: false,
+    reason: 'ai_unavailable',
+    error: 'AI unavailable',
+  });
+});
+
+// ----------------------------------------------------
+// POST /api/explain
+// Input hygiene: attackType in 4 known, arrays max 10, items max 40 chars.
+// Post-check on Gemini output: discard text if banned phrases or not 4-6 sentences.
+// Source: "gemini" for Gemini output; "builtin" for template output.
+// ----------------------------------------------------
+app.post('/api/explain', async (req, res) => {
+  const sanitizeResult = sanitizeExplainInput(req.body);
+  if (!sanitizeResult.valid) {
+    return res.status(400).json({
+      success: false,
+      error: sanitizeResult.error,
+    });
+  }
+
+  const {
+    attackType,
+    accountsFallen,
+    accountsTotal,
+    accountsPartial,
+    exposedAppNames,
+    topFixNames,
+    language,
+  } = sanitizeResult.data;
+
+  // Attempt Gemini API generation first if configured
+  if (GEMINI_API_KEY && GEMINI_MODEL) {
+    const langNames = { en: 'English', hi: 'Hindi', mr: 'Marathi' };
+    const prompt = `You are explaining digital security to an everyday smartphone user in India in simple words.
+Scenario:
+- Threat scenario: "${attackType}"
+- Accounts compromised: ${accountsFallen} out of ${accountsTotal} total accounts
+- Accounts with secondary PIN protection standing: ${accountsPartial}
+- Sample affected accounts: ${exposedAppNames.slice(0, 4).join(', ')}
+- Recommended primary defenses: ${topFixNames.slice(0, 2).join(', ')}
+
+Instructions:
+1. Explain in ${langNames[language]}.
+2. Write between 4 and 6 short, clear, non-technical sentences.
+3. Absolutely NO cybersecurity jargon (do not use "lateral movement", "threat actor", "attack vector").
+4. NEVER use the words "hack", "hacked", or "hacker" in any language. Use "exposed" instead.
+5. NEVER say anything is "100% safe" or "completely safe". Use "much safer" instead.
+6. Mention PIN-protected financial apps only if ${accountsPartial} > 0.
+7. Plain text only. No bullets, no headings.`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 350,
+          },
+        }),
+        signal: AbortSignal.timeout(7500),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) {
+          // Post-check: discard text if it contains banned phrases or is not 4 to 6 sentences
+          const postCheck = validateExplainerOutput(text, language);
+          if (postCheck.valid) {
+            return res.json({
+              success: true,
+              explanation: text,
+              source: 'gemini',
+            });
+          } else {
+            console.warn(`[GEMINI EXPLAIN DISCARDED] Post-check failed: ${postCheck.reason}`);
+          }
+        }
+      } else {
+        const rawError = await response.text();
+        console.warn(`[GEMINI EXPLAIN NON-200 ${response.status}]`, redactKey(rawError).slice(0, 200));
+      }
+    } catch (err) {
+      console.warn('[GEMINI EXPLAIN ERROR]', redactKey(err.message));
+    }
+  }
+
+  // Attack-specific template fallback (guarantees 4-6 sentences, zero banned words)
+  const templateText = generateAttackSpecificExplanation({
+    attackType,
+    accountsFallen,
+    accountsTotal,
+    accountsPartial,
+    exposedAppNames,
+    topFixNames,
+    language,
+  });
+
+  return res.json({
+    success: true,
+    explanation: templateText,
+    source: 'builtin',
+  });
+});
+
+// ----------------------------------------------------
+// Static file serving for "npm run demo" (serves built app & API from single process)
+// ----------------------------------------------------
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(distPath, 'index.html'));
+    }
+    next();
+  });
+}
+
+app.listen(PORT, () => {
+  console.log(`Domino Proxy listening on http://localhost:${PORT}`);
+  if (isOffline) {
+    console.log('Domino running in OFFLINE mode (AI disabled)');
+  } else {
+    console.log(`Model configured from .env: ${GEMINI_MODEL}`);
+  }
+
+  if (process.argv.includes('--open') || process.env.DOMINO_OPEN === 'true') {
+    const url = `http://localhost:${PORT}`;
+    const startCmd =
+      process.platform === 'win32'
+        ? `start "" "${url}"`
+        : process.platform === 'darwin'
+        ? `open "${url}"`
+        : `xdg-open "${url}"`;
+    import('child_process').then(({ exec }) => {
+      exec(startCmd, (err) => {
+        if (err) console.warn('[DEMO BROWSER OPEN ERROR]', err.message);
+      });
+    });
+  }
+});

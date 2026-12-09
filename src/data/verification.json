@@ -1,0 +1,163 @@
+{
+  "checkedOn": "2026-11-26",
+  "note": "Made by reading help pages and government pages. Nothing was tested on a real account. 'partial' means some facts were confirmed by an official page and others were not. 'estimate' means no official page was found.",
+  "entries": {
+    "primary_email": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://support.google.com/accounts/answer/7684753",
+        "https://guidebooks.google.com/online-security/account-recovery/recover-your-google-account",
+        "https://support.google.com/mail/answer/183723?hl=en"
+      ],
+      "confirmed": [
+        "Google can send a recovery code to your recovery phone number or recovery email.",
+        "2-Step Verification can use passkeys, an authenticator app or prompts on your phone.",
+        "After you change a recovery phone or email, Google may keep offering codes to the old one for 7 days."
+      ],
+      "notConfirmed": [
+        "This is about Gmail. Other email providers were not checked."
+      ]
+    },
+    "whatsapp": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://whatsapp.com/faq/general/26000021?l=en"
+      ],
+      "confirmed": [
+        "Two-step verification adds a PIN to WhatsApp.",
+        "You can add an email address to it. WhatsApp uses that email to send a PIN reset link."
+      ],
+      "notConfirmed": [
+        "Several news and how-to sites say that without a recovery email you wait 7 days before the PIN can be reset. WhatsApp's own page was not found saying this.",
+        "The recovery email can be any address you chose. It is not necessarily your main email.",
+        "That the sign-up code arrives by SMS was not checked on WhatsApp's own page."
+      ]
+    },
+    "phonepe": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://cms.phonepe.com/en/myhelp/phonepe-switch/app-issues-privacy-and-security-phonepe-switch/how-do-i-reset-my-password-phonepe",
+        "https://cms.phonepe.com/en/myhelp/my-account-kyc/my-profile/my-password/forgotten-phonepe-password",
+        "https://www.phonepe.com/blog/trust-and-safety/make-safe-digital-payments-with-phonepe/"
+      ],
+      "confirmed": [
+        "Resetting the app password uses a code sent to your registered mobile number.",
+        "PhonePe says every payment needs the UPI PIN.",
+        "PhonePe says the app is tied to your phone and number, and you must authorise it again if you change either.",
+        "An app lock with fingerprint, face or screen lock is available."
+      ],
+      "notConfirmed": [
+        "How a forgotten UPI PIN can be reset (last digits of a debit card or Aadhaar details, plus a code) comes from pages that are not PhonePe's. Options vary by bank."
+      ]
+    },
+    "google_pay": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://support.google.com/pay/india/answer/9091045?hl=en-IN",
+        "https://support.google.com/tez/answer/7296044",
+        "https://support.google.com/pay/india/answer/9851787"
+      ],
+      "confirmed": [
+        "Resetting the UPI PIN needs your debit-card or Aadhaar details.",
+        "App lock is optional. With screen lock it can be skipped if the phone was unlocked within the last 30 seconds, and it is skipped for payments to online merchants.",
+        "Google says the device screen lock is needed to view the app, and the UPI PIN is needed for each transaction."
+      ],
+      "notConfirmed": [
+        "Whether taking over the Google account alone lets someone make payments. No page was found that says so.",
+        "That the reset code goes to the number registered with the bank comes from a non-Google page."
+      ]
+    },
+    "digilocker": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://blog.digilocker.gov.in/how-to-sign-in-to-digilocker-and-keep-it-secure/",
+        "https://blog.digilocker.gov.in/?p=2460",
+        "https://en.vikaspedia.in/viewcontent/e-governance/citizen-services/how-to-recover-a-lost-or-forgotten-digilocker-account?lgn=en"
+      ],
+      "confirmed": [
+        "Sign-in uses your mobile number or Aadhaar, the security PIN you set, and a code sent to your mobile.",
+        "On a phone you stay signed in until you log out."
+      ],
+      "notConfirmed": [
+        "Resetting the PIN with a code sent to your mobile or Aadhaar-linked number is described by a government help portal (Vikaspedia) and other sites, not by DigiLocker's own help page."
+      ]
+    },
+    "amazon": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://www.aboutamazon.in/md/news/customer-trust/amazon-shopping-account-security"
+      ],
+      "confirmed": [
+        "Two-step verification on Amazon India can use text codes or an authenticator app.",
+        "Passkeys are offered."
+      ],
+      "notConfirmed": [
+        "Resetting the password with a code sent to email or phone comes from third-party guides.",
+        "Whether two-step verification also stops that reset route was not confirmed."
+      ]
+    },
+    "instagram": {
+      "checkLevel": "estimate",
+      "sources": [],
+      "confirmed": [],
+      "notConfirmed": [
+        "Instagram's own help pages were not found. Third-party guides agree on reset by email, phone or a linked Facebook account, and on two-factor codes by SMS or an authenticator app."
+      ]
+    },
+    "zoom": {
+      "checkLevel": "estimate",
+      "sources": [],
+      "confirmed": [],
+      "notConfirmed": [
+        "Zoom's own support articles were not retrieved. Replies on Zoom's community forum say a reset goes through an email link, or through Google if you signed in with Google, and that authenticator-app two-factor login exists. Some users say free accounts do not have that option."
+      ]
+    },
+    "google_classroom": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://support.google.com/a/answer/33382",
+        "https://support.google.com/edu/classroom/answer/6315899"
+      ],
+      "confirmed": [
+        "Classroom works with a school account or a personal Google account.",
+        "For a school (Workspace for Education) account, a forgotten password is handled by the school admin. Self-service recovery works only if the admin turned it on and the person has recovery details saved.",
+        "Teachers in Education accounts can add a recovery phone or email. Younger students cannot.",
+        "Self-service recovery is not available if the school uses single sign-on."
+      ],
+      "notConfirmed": [
+        "Which kind of account you use. Domino assumes a personal Google account unless you choose 'a school account' in the app.",
+        "Whether your school lets teachers reset their own password is set by your school admin."
+      ]
+    },
+    "google_meet": {
+      "checkLevel": "partial",
+      "sources": [
+        "https://support.google.com/a/answer/33382",
+        "https://support.google.com/edu/classroom/answer/6315899"
+      ],
+      "confirmed": [
+        "Meet uses the same Google account as Classroom. For a school account, a forgotten password is handled by the school admin unless the admin turned on self-service recovery."
+      ],
+      "notConfirmed": [
+        "Meet-specific rules were not checked separately.",
+        "Domino assumes a personal Google account unless you choose 'a school account' in the app."
+      ]
+    },
+    "school_portal": {
+      "checkLevel": "estimate",
+      "sources": [],
+      "confirmed": [],
+      "notConfirmed": [
+        "This is not one product, so it cannot be checked. Rules differ from school to school."
+      ]
+    },
+    "diksha": {
+      "checkLevel": "estimate",
+      "sources": [],
+      "confirmed": [],
+      "notConfirmed": [
+        "Not checked yet."
+      ]
+    }
+  }
+}

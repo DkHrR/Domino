@@ -1,0 +1,28 @@
+{
+  "national_cybercrime_helpline": {
+    "name": "National Cybercrime Helpline",
+    "value": "1930",
+    "verified": true,
+    "verifiedOn": "2026-11-26",
+    "source": "https://www.mha.gov.in/MHA1/Par2017/pdfs/par2022-pdfs/RS06042022/3908.pdf"
+  },
+  "cybercrime_portal": {
+    "name": "National Cybercrime Reporting Portal",
+    "value": "https://cybercrime.gov.in",
+    "verified": true,
+    "verifiedOn": "2026-11-26",
+    "source": "https://www.mha.gov.in/MHA1/Par2017/pdfs/par2022-pdfs/RS06042022/3908.pdf"
+  },
+  "phone_block_portal": {
+    "name": "Sanchar Saathi / Phone Block Portal",
+    "value": "https://sancharsaathi.gov.in",
+    "verified": true,
+    "verifiedOn": "2026-11-26",
+    "source": "https://ceir.sancharsaathi.gov.in/HelpDocuments/English/CEIR_Mobile_User_Manual_English_v02.pdf"
+  },
+  "bank_helpline_note": {
+    "name": "Bank Emergency Helpline",
+    "value": "Use the number printed on your card or passbook",
+    "verified": false
+  }
+}
