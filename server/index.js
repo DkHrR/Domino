@@ -61,24 +61,29 @@ app.use((req, res, next) => {
   })(req, res, next);
 });
 
-// 3. In-memory Rate Limiting: 20 requests per minute per IP
+// 3. POST-only guard & In-memory Rate Limiting on /api/draft-app and /api/explain:
+//    20 requests per 10 minutes per IP (trust proxy is enabled above)
 const rateLimitMap = new Map();
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 20;
 
-app.use('/api', (req, res, next) => {
+app.use(['/api/draft-app', '/api/explain'], (req, res, next) => {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed: use POST' });
+  }
+
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
   const clientData = rateLimitMap.get(ip) || { timestamps: [] };
 
-  // Filter timestamps within the sliding 1-minute window
+  // Filter timestamps within the sliding 10-minute window
   clientData.timestamps = clientData.timestamps.filter(
     (t) => now - t < RATE_LIMIT_WINDOW_MS
   );
 
   if (clientData.timestamps.length >= RATE_LIMIT_MAX) {
     return res.status(429).json({
-      error: 'Rate limit exceeded: maximum 20 requests per minute allowed',
+      error: 'Rate limit exceeded: maximum 20 requests per 10 minutes allowed',
     });
   }
 
@@ -385,7 +390,7 @@ Instructions:
 // ----------------------------------------------------
 // Static file serving for "npm run demo" (serves built app & API from single process)
 // ----------------------------------------------------
-if (fs.existsSync(distPath)) {
+  if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
@@ -397,6 +402,24 @@ if (fs.existsSync(distPath)) {
     next();
   });
 }
+
+// Plain JSON error handler (never leaks API key or HTML stack traces)
+app.use((err, req, res, _next) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      error: 'Request body too large: maximum 10 kB allowed',
+    });
+  }
+  if (err?.type === 'entity.parse.failed' || err?.status === 400) {
+    return res.status(400).json({
+      error: 'Invalid JSON request body',
+    });
+  }
+  const status = typeof err?.status === 'number' && err.status >= 400 ? err.status : 500;
+  return res.status(status).json({
+    error: redactKey(err?.message || 'Internal server error'),
+  });
+});
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Domino Proxy listening on http://localhost:${PORT}`);
