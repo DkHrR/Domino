@@ -92,7 +92,7 @@ export function loadEnvConfig(rootDir = PROJECT_ROOT) {
 
   const apiKey = parsed.GEMINI_API_KEY ?? cleanEnvValue(process.env.GEMINI_API_KEY ?? '');
   const model = parsed.GEMINI_MODEL || cleanEnvValue(process.env.GEMINI_MODEL ?? '') || 'gemini-2.5-flash';
-  const port = parsed.PORT || cleanEnvValue(process.env.PORT ?? '') || '3001';
+  const port = cleanEnvValue(process.env.PORT ?? '') || parsed.PORT || '3001';
   const warning = getKeyWarning(apiKey);
 
   return {

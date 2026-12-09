@@ -25,6 +25,7 @@ const isOffline =
   process.argv.includes('--offline') || process.env.DOMINO_OFFLINE === 'true';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = envConfig.port || 3001;
 const GEMINI_API_KEY = isOffline ? null : envConfig.apiKey || null;
 const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
@@ -32,7 +33,7 @@ const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
 // 1. Request body limit: max 10 KB
 app.use(express.json({ limit: '10kb' }));
 
-// 2. CORS only for Vite dev origin and local loopback
+// 2. CORS for Vite dev origin, local loopback, and same-origin hosted requests
 const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
@@ -40,18 +41,25 @@ const allowedOrigins = [
   `http://127.0.0.1:${PORT}`,
 ];
 
-app.use(
+app.use((req, res, next) => {
+  const reqHost = (req.get('x-forwarded-host') || req.get('host') || '')
+    .split(',')[0]
+    .trim();
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like same-origin mobile apps, curl, or server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin, local dev/loopback origins, or same-origin hosted requests
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        (reqHost && (origin === `https://${reqHost}` || origin === `http://${reqHost}`))
+      ) {
         callback(null, true);
       } else {
         callback(new Error('Blocked by CORS'));
       }
     },
-  })
-);
+  })(req, res, next);
+});
 
 // 3. In-memory Rate Limiting: 20 requests per minute per IP
 const rateLimitMap = new Map();
@@ -381,13 +389,16 @@ if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      if (req.path.startsWith('/assets/')) {
+        return res.status(404).type('text/plain').send('Asset not found');
+      }
       return res.sendFile(path.join(distPath, 'index.html'));
     }
     next();
   });
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Domino Proxy listening on http://localhost:${PORT}`);
   if (isOffline) {
     console.log('Domino running in OFFLINE mode (AI disabled)');
