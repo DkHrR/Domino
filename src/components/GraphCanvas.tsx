@@ -754,38 +754,38 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
             {layout.positions.map((pos) => {
               const { node, x, y, width, height, wave, status } = pos;
 
-              let borderColor = !attack ? '#D3C9BC' : '#9CD9BA';
-              let cardFill = '#FFFFFF';
-              let chipBg = !attack ? '#F3EFE8' : '#EAF7F0';
-              let chipText = !attack ? '#4B5568' : '#14633E';
+              let borderColor = !attack ? '#D3C9BC' : '#7FC9A3';
+              let cardFill = !attack ? '#FFFFFF' : '#F4FBF7';
+              let chipBg = !attack ? '#F3EFE8' : '#E3F5EC';
+              let chipText = !attack ? '#4B5568' : '#115836';
               let statusLabel = !attack ? 'Not tested yet' : 'Not reached';
-              let iconBg = !attack ? '#F3EFE8' : '#EAF7F0';
-              let iconColor = !attack ? '#5E687B' : '#14633E';
+              let iconBg = !attack ? '#F3EFE8' : '#E3F5EC';
+              let iconColor = !attack ? '#5E687B' : '#115836';
 
               if (status === 'source') {
-                borderColor = '#D94E41';
-                cardFill = '#FFF9F8';
-                chipBg = '#FEF0EE';
-                chipText = '#9E2118';
+                borderColor = '#C93B2E';
+                cardFill = '#FFF6F5';
+                chipBg = '#FDE8E5';
+                chipText = '#8E1B13';
                 statusLabel = 'Attack source';
-                iconBg = '#FEF0EE';
-                iconColor = '#9E2118';
+                iconBg = '#FDE8E5';
+                iconColor = '#8E1B13';
               } else if (status === 'takeover') {
-                borderColor = '#F2B5AE';
-                cardFill = '#FFF9F8';
-                chipBg = '#FEF0EE';
-                chipText = '#9E2118';
+                borderColor = '#E59A92';
+                cardFill = '#FFF6F5';
+                chipBg = '#FDE8E5';
+                chipText = '#8E1B13';
                 statusLabel = 'Exposed';
-                iconBg = '#FEF0EE';
-                iconColor = '#9E2118';
+                iconBg = '#FDE8E5';
+                iconColor = '#8E1B13';
               } else if (status === 'partial') {
-                borderColor = '#EDC678';
-                cardFill = '#FFFDF7';
-                chipBg = '#FEF6E6';
-                chipText = '#7A4B00';
+                borderColor = '#E3B254';
+                cardFill = '#FFFBF0';
+                chipBg = '#FEF3D6';
+                chipText = '#6E4200';
                 statusLabel = 'PIN is the last barrier';
-                iconBg = '#FEF6E6';
-                iconColor = '#7A4B00';
+                iconBg = '#FEF3D6';
+                iconColor = '#6E4200';
               }
 
               const glyphPath = getCategoryGlyphPath(node.category, node.id);

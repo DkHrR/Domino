@@ -21,6 +21,7 @@ import {
   ChevronUp,
   Globe,
   SlidersHorizontal,
+  KeyRound,
 } from 'lucide-react';
 import type { TranslationReviewStatus } from './CascadeHeader';
 import { PersonalResultPanel } from './PersonalResultPanel';
@@ -41,6 +42,10 @@ interface CascadeExplainActionsProps {
   enabledProtections?: Set<string>;
   onSetProtections?: (enableIds: string[], disableIds: string[]) => void;
   onOpenPersonalCard?: (weakestAttack: AttackConfig) => void;
+  breachConfigured?: boolean;
+  onOpenBreachCheck?: () => void;
+  onlineMode?: boolean;
+  onOpenPasswordCheck?: () => void;
   resetKey?: string;
   showTranslationsOverride?: boolean;
   translationReviewOverride?: TranslationReviewStatus;
@@ -77,6 +82,10 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
   enabledProtections,
   onSetProtections,
   onOpenPersonalCard,
+  breachConfigured: _breachConfigured = false,
+  onOpenBreachCheck: _onOpenBreachCheck,
+  onlineMode = false,
+  onOpenPasswordCheck,
   resetKey,
   showTranslationsOverride,
   translationReviewOverride,
@@ -211,21 +220,33 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
             type="button"
             onClick={() => setShowPersonalResult((prev) => !prev)}
             aria-expanded={showPersonalResult}
-            className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF7F2] hover:bg-[#F3EFE8] border border-[#D3C9BC] text-[#1B2540] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+            className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-[#0F6E8C] to-[#0B566E] hover:from-[#0D617C] hover:to-[#09475C] border border-[#0B566E] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+            <SlidersHorizontal className="w-4 h-4 text-white shrink-0" />
             <span>Personalise my result</span>
           </button>
         )}
 
         <button
           onClick={handleDownloadShareCard}
-          className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-[#FAF7F2] border border-[#D3C9BC] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-gradient-to-r from-[#0F6E8C] to-[#0B566E] hover:from-[#0D617C] hover:to-[#09475C] border border-[#0B566E] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
           title="Save 1080x1080 model summary image"
         >
-          <Download className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+          <Download className="w-4 h-4 text-white shrink-0" />
           <span>Save share image</span>
         </button>
+
+        {onlineMode && attack?.type === 'password_leaked' && onOpenPasswordCheck && (
+          <button
+            type="button"
+            data-password-trigger="true"
+            onClick={onOpenPasswordCheck}
+            className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-[#F3E8FF] hover:bg-[#E9D5FF] border border-[#DDD6FE] text-[#6B21A8] text-sm font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <KeyRound className="w-4 h-4 shrink-0" />
+            <span>Check a password</span>
+          </button>
+        )}
       </div>
     </div>
   );

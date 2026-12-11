@@ -1,5 +1,5 @@
 import rawVerificationData from '../data/verification.json';
-import { VerificationCheckLevel, VerificationData, VerificationEntry } from '../types/graph';
+import { ServiceNode, VerificationCheckLevel, VerificationData, VerificationEntry } from '../types/graph';
 
 const verificationData: VerificationData = rawVerificationData as VerificationData;
 
@@ -108,5 +108,51 @@ export function getAggregateVerification(serviceIds: string[]): ResolvedVerifica
     confirmed,
     notConfirmed,
     hasEntry: true,
+  };
+}
+
+export interface ServiceEvidenceItem {
+  id: string;
+  name: string;
+  category: string;
+  resolved: ResolvedVerification;
+}
+
+export interface ModelVerificationOverview {
+  checkedOn: string;
+  note: string;
+  totalServices: number;
+  checkedCount: number;
+  partialCount: number;
+  estimateCount: number;
+  entries: ServiceEvidenceItem[];
+}
+
+/**
+ * Returns dynamic verification counts and full per-service evidence from verification.json
+ * across the given modelled services.
+ */
+export function getModelVerificationOverview(
+  nodes: ServiceNode[]
+): ModelVerificationOverview {
+  const entries: ServiceEvidenceItem[] = nodes.map((node) => ({
+    id: node.id,
+    name: node.name,
+    category: node.category,
+    resolved: getVerificationEntry(node.id),
+  }));
+
+  const checkedCount = entries.filter((e) => e.resolved.checkLevel === 'verified').length;
+  const partialCount = entries.filter((e) => e.resolved.checkLevel === 'partial').length;
+  const estimateCount = entries.filter((e) => e.resolved.checkLevel === 'estimate').length;
+
+  return {
+    checkedOn: verificationData.checkedOn,
+    note: verificationData.note ?? '',
+    totalServices: entries.length,
+    checkedCount,
+    partialCount,
+    estimateCount,
+    entries,
   };
 }

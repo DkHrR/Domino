@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Volume2, Square } from 'lucide-react';
 import { PlainResult } from '../engine/explainerTemplates';
+import { getSpeechSynthesisApi, selectLocalEnglishVoice } from '../utils/narrator';
 
 interface PlainResultBlockProps {
   result: PlainResult;
@@ -10,14 +12,145 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
   result,
   onOpenEmergency,
 }) => {
+  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const visibleExplanationText = [
+    result.attackerLine,
+    result.countSentence,
+    result.stepsSentence,
+    result.honestyLine,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  // Discover local English voices initially and on voiceschanged
+  useEffect(() => {
+    const synth = getSpeechSynthesisApi();
+    if (!synth) {
+      setVoice(null);
+      return;
+    }
+
+    const refreshVoice = () => {
+      try {
+        const list = synth.getVoices();
+        setVoice(selectLocalEnglishVoice(list));
+      } catch {
+        setVoice(null);
+      }
+    };
+
+    refreshVoice();
+
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', refreshVoice);
+      return () => {
+        synth.removeEventListener('voiceschanged', refreshVoice);
+      };
+    }
+
+    const prevHandler = synth.onvoiceschanged;
+    synth.onvoiceschanged = refreshVoice;
+    return () => {
+      if (synth.onvoiceschanged === refreshVoice) {
+        synth.onvoiceschanged = prevHandler ?? null;
+      }
+    };
+  }, []);
+
+  // Stop active speech immediately whenever the visible explanation changes or on unmount
+  useEffect(() => {
+    setIsSpeaking(false);
+    utteranceRef.current = null;
+    const synth = getSpeechSynthesisApi();
+    if (synth && typeof synth.cancel === 'function') {
+      synth.cancel();
+    }
+    return () => {
+      const s = getSpeechSynthesisApi();
+      if (s && typeof s.cancel === 'function') {
+        s.cancel();
+      }
+    };
+  }, [visibleExplanationText]);
+
+  const handleToggleNarrator = () => {
+    const synth = getSpeechSynthesisApi();
+    if (!synth || !voice) return;
+
+    if (isSpeaking) {
+      synth.cancel();
+      utteranceRef.current = null;
+      setIsSpeaking(false);
+      return;
+    }
+
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(visibleExplanationText);
+    utterance.voice = voice;
+    utterance.lang = voice.lang || 'en-US';
+    utterance.onend = () => {
+      if (utteranceRef.current === utterance) {
+        utteranceRef.current = null;
+        setIsSpeaking(false);
+      }
+    };
+    utterance.onerror = () => {
+      if (utteranceRef.current === utterance) {
+        utteranceRef.current = null;
+        setIsSpeaking(false);
+      }
+    };
+
+    utteranceRef.current = utterance;
+    setIsSpeaking(true);
+    synth.speak(utterance);
+  };
+
   return (
     <div
       data-plain-result-block="true"
-      className="coach-card px-3.5 py-2.5 space-y-1 bg-white border-[#E6DFD5]"
+      className="coach-card px-3.5 py-2 space-y-1 bg-white border-[#E6DFD5]"
     >
-      <h3 className="font-display font-bold text-base text-[#1B2540] leading-tight">
-        In plain words
-      </h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display font-bold text-base text-[#1B2540] leading-tight">
+          In plain words
+        </h3>
+        {voice ? (
+          <button
+            type="button"
+            data-narrator-btn="true"
+            onClick={handleToggleNarrator}
+            className={`coach-btn inline-flex items-center gap-1.5 px-2.5 py-0 text-sm leading-tight font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+              isSpeaking
+                ? 'border-[#0F6E8C] bg-[#0F6E8C] text-white'
+                : 'border-[#D3C9BC] bg-[#FAF7F2] hover:border-[#0F6E8C] text-[#1B2540]'
+            }`}
+          >
+            {isSpeaking ? (
+              <>
+                <Square className="w-3.5 h-3.5 shrink-0" />
+                <span>Stop reading</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-[#0F6E8C] shrink-0" />
+                <span>Read aloud</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <span
+            data-narrator-status="unavailable"
+            className="text-sm font-semibold text-[#5E687B] whitespace-nowrap"
+          >
+            Voice unavailable
+          </span>
+        )}
+      </div>
+
       <p className="text-sm text-[#1B2540] leading-[1.4]">
         {result.attackerLine}
       </p>
@@ -27,11 +160,11 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
       <p className="text-sm text-[#1B2540] leading-[1.4]">
         {result.stepsSentence}
       </p>
-      <div className="pt-0.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onOpenEmergency}
-          className="coach-btn px-3 py-1 rounded-xl border border-[#F2B5AE] bg-[#FEF0EE] hover:bg-[#FCE3DF] text-[#9E2118] text-sm font-bold transition-colors cursor-pointer shrink-0"
+          className="coach-btn px-3 py-1 rounded-xl border border-[#0B566E] bg-gradient-to-r from-[#0F6E8C] to-[#0B566E] hover:from-[#0D617C] hover:to-[#09475C] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer shrink-0"
         >
           Open emergency card
         </button>

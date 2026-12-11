@@ -3,7 +3,6 @@ import { ProfileSettings, ServiceNode } from '../types/graph';
 import { CATEGORY_METADATA, formatMechanism } from '../utils/formatters';
 import { draftAppWithAI } from '../utils/aiClient';
 import { findDuplicateService } from '../utils/appMatcher';
-import { VerificationBadge } from './VerificationBadge';
 import { ALLOWED_CATEGORIES, ServiceCategory, validateAppDraft } from '../engine/appValidator';
 import {
   Check,
@@ -697,9 +696,7 @@ export const AppPicker: React.FC<AppPickerProps> = ({
                     <span className="text-xs text-[#0F6E8C] font-semibold">
                       AI-estimated
                     </span>
-                  ) : (
-                    <VerificationBadge serviceId={node.id} title={node.name} stopPropagation />
-                  )}
+                  ) : null}
                 </div>
 
                 <h3 className="font-display font-bold text-base text-[#1B2540]">

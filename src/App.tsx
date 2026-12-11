@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import servicesData from './data/services.json';
 import {
   ServiceGraphData,
@@ -35,6 +35,12 @@ import { CascadeHeader } from './components/CascadeHeader';
 import { GraphCanvas } from './components/GraphCanvas';
 import { FixPanel } from './components/FixPanel';
 import { EmergencyModal } from './components/EmergencyModal';
+import { StolenPhoneModal } from './components/StolenPhoneModal';
+import { DefendTheChainGame } from './components/DefendTheChainGame';
+import { BreachCheckModal } from './components/BreachCheckModal';
+import { PasswordCheckModal } from './components/PasswordCheckModal';
+import { MethodologyModal } from './components/MethodologyModal';
+import { fetchHealthCapabilities } from './utils/breachClient';
 import { CascadeResult } from './types/engine';
 
 const fullGraph = servicesData as ServiceGraphData;
@@ -52,8 +58,39 @@ const DEFAULT_PRESET_IDS = [
 ];
 
 export const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<'picker' | 'simulation'>('simulation');
+  const [activeView, setActiveView] = useState<'picker' | 'simulation' | 'game'>('simulation');
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
+  const [isStolenModalOpen, setIsStolenModalOpen] = useState(false);
+  const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
+  const [serverOnline, setServerOnline] = useState(false);
+  const [serverOffline, setServerOffline] = useState(false);
+  const [browserOnline, setBrowserOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchHealthCapabilities().then((caps) => {
+      if (active) {
+        setServerOnline(caps.online);
+        setServerOffline(caps.serverOffline);
+      }
+    });
+    const onOnline = () => setBrowserOnline(true);
+    const onOffline = () => setBrowserOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      active = false;
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const isOfflineDemo = serverOffline || !browserOnline;
+  const onlineMode = serverOnline && browserOnline && !serverOffline;
 
   const [aiMode, setAiMode] = useState<boolean>(false);
   const [showAiNotice, setShowAiNotice] = useState<boolean>(false);
@@ -169,10 +206,27 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleOpenEmergency = () => {
+    setIsStolenModalOpen(false);
+    setIsEmergencyOpen(true);
+  };
+
   const handleSelectAttack = (newConfig: AttackConfig) => {
     setAttack(newConfig);
     setAnimationKey((prev) => prev + 1);
     setIsAnimating(true);
+    if (newConfig.type === 'phone_stolen') {
+      setIsEmergencyOpen(false);
+      setIsBreachModalOpen(false);
+      setIsStolenModalOpen(true);
+    } else if (newConfig.type === 'email_hacked') {
+      setIsEmergencyOpen(false);
+      setIsStolenModalOpen(false);
+      setIsBreachModalOpen(true);
+    } else {
+      setIsStolenModalOpen(false);
+      setIsBreachModalOpen(false);
+    }
   };
 
   const handleToggleProtection = (protId: string) => {
@@ -217,6 +271,7 @@ export const App: React.FC = () => {
     setAttack(weakestAttack);
     setAnimationKey((prev) => prev + 1);
     setIsAnimating(true);
+    setIsStolenModalOpen(false);
     setIsEmergencyOpen(true);
   };
 
@@ -285,7 +340,8 @@ export const App: React.FC = () => {
           totalAvailable={masterGraph.nodes.length - 2}
           activeView={activeView}
           onViewChange={setActiveView}
-          onOpenEmergency={() => setIsEmergencyOpen(true)}
+          onOpenEmergency={handleOpenEmergency}
+          onOpenMethodology={() => setIsMethodologyOpen(true)}
           aiMode={aiMode}
           onToggleAiMode={handleToggleAiMode}
           showAiNotice={showAiNotice}
@@ -304,9 +360,15 @@ export const App: React.FC = () => {
         )}
       </div>
 
-      <main className={`flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 print:hidden ${
-        attack !== null ? 'py-1.5 lg:py-3 space-y-1.5 lg:space-y-2.5' : 'py-2.5 sm:py-3 space-y-2.5'
-      }`}>
+      <main
+        className={`flex-1 w-full print:hidden ${
+          activeView === 'game'
+            ? 'p-0'
+            : `max-w-7xl mx-auto px-4 sm:px-6 ${
+                attack !== null ? 'py-1.5 lg:py-3 space-y-1.5 lg:space-y-2.5' : 'py-2.5 sm:py-3 space-y-2.5'
+              }`
+        }`}
+      >
         {activeView === 'picker' ? (
           <AppPicker
             allNodes={masterGraph.nodes}
@@ -321,6 +383,11 @@ export const App: React.FC = () => {
             aiMode={aiMode}
             profile={profile}
             onChangeProfile={setProfile}
+          />
+        ) : activeView === 'game' ? (
+          <DefendTheChainGame
+            baseGraph={masterGraph}
+            onExitGame={() => setActiveView('simulation')}
           />
         ) : (
           <div className="space-y-2.5">
@@ -411,7 +478,7 @@ export const App: React.FC = () => {
                 >
                   <PlainResultBlock
                     result={plainResult}
-                    onOpenEmergency={() => setIsEmergencyOpen(true)}
+                    onOpenEmergency={handleOpenEmergency}
                   />
                 </section>
               ) : null;
@@ -438,6 +505,8 @@ export const App: React.FC = () => {
                       enabledProtections={enabledProtections}
                       onSetProtections={handleSetProtections}
                       onOpenPersonalCard={handleOpenPersonalCard}
+                      onlineMode={onlineMode}
+                      onOpenPasswordCheck={() => setIsPasswordModalOpen(true)}
                       resetKey={JSON.stringify({
                         attack,
                         enabled: Array.from(enabledProtections).sort(),
@@ -646,6 +715,30 @@ export const App: React.FC = () => {
         onClose={() => setIsEmergencyOpen(false)}
         attackName={getAttackDisplayName(attack?.type)}
         emergencyActions={emergencyActions}
+      />
+
+      <StolenPhoneModal
+        isOpen={isStolenModalOpen}
+        onClose={() => setIsStolenModalOpen(false)}
+        onOpenEmergencyCard={handleOpenEmergency}
+        isOfflineDemo={isOfflineDemo}
+      />
+
+      <BreachCheckModal
+        isOpen={isBreachModalOpen}
+        onClose={() => setIsBreachModalOpen(false)}
+        returnFocusSelector='[data-attack-button="email_hacked"]'
+      />
+
+      <PasswordCheckModal
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
+      />
+
+      <MethodologyModal
+        isOpen={isMethodologyOpen}
+        onClose={() => setIsMethodologyOpen(false)}
+        nodes={masterGraph.nodes}
       />
     </div>
   );

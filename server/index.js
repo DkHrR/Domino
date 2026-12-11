@@ -29,6 +29,8 @@ app.set('trust proxy', 1);
 const PORT = envConfig.port || 3001;
 const GEMINI_API_KEY = isOffline ? null : envConfig.apiKey || null;
 const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
+const HIBP_API_KEY = isOffline ? null : envConfig.hibpApiKey || null;
+const HIBP_API_BASE_URL = envConfig.hibpApiBaseUrl || 'https://haveibeenpwned.com';
 
 // 1. Request body limit: max 10 KB
 app.use(express.json({ limit: '10kb' }));
@@ -92,9 +94,13 @@ app.use(['/api/draft-app', '/api/explain'], (req, res, next) => {
   next();
 });
 
-// Helper: Safely redacts API key from text or URL for logging
+// Helper: Safely redacts API keys from text or URL for logging
 function redactKey(str) {
-  return scrubApiKey(str, GEMINI_API_KEY || '');
+  let out = scrubApiKey(str, GEMINI_API_KEY || '');
+  if (HIBP_API_KEY && HIBP_API_KEY.length > 0) {
+    out = out.split(HIBP_API_KEY).join('[REDACTED]');
+  }
+  return out;
 }
 
 // ----------------------------------------------------
@@ -104,9 +110,141 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     aiConfigured: Boolean(GEMINI_API_KEY && GEMINI_MODEL),
+    breachConfigured: Boolean(HIBP_API_KEY),
     model: GEMINI_MODEL,
     offline: isOffline,
   });
+});
+
+// ----------------------------------------------------
+// POST /api/breach-check
+// Separate rate limits: 5 per 10 minutes per IP, 60 per hour overall.
+// Never logs request body, address, key, or raw HIBP response.
+// ----------------------------------------------------
+const breachIpRateMap = new Map();
+const breachGlobalTimestamps = [];
+const BREACH_IP_WINDOW_MS = 10 * 60 * 1000;
+const BREACH_IP_MAX = 5;
+const BREACH_GLOBAL_WINDOW_MS = 60 * 60 * 1000;
+const BREACH_GLOBAL_MAX = 60;
+const EMAIL_ADDRESS_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
+
+app.use('/api/breach-check', (req, res, next) => {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed: use POST' });
+  }
+
+  const now = Date.now();
+  while (breachGlobalTimestamps.length > 0 && now - breachGlobalTimestamps[0] >= BREACH_GLOBAL_WINDOW_MS) {
+    breachGlobalTimestamps.shift();
+  }
+  if (breachGlobalTimestamps.length >= BREACH_GLOBAL_MAX) {
+    return res.status(429).json({
+      error: 'Too many checks right now, try again in a minute',
+    });
+  }
+
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const ipEntry = breachIpRateMap.get(ip) || { timestamps: [] };
+  ipEntry.timestamps = ipEntry.timestamps.filter((t) => now - t < BREACH_IP_WINDOW_MS);
+  if (ipEntry.timestamps.length >= BREACH_IP_MAX) {
+    return res.status(429).json({
+      error: 'Too many checks right now, try again in 10 minutes',
+    });
+  }
+
+  ipEntry.timestamps.push(now);
+  breachIpRateMap.set(ip, ipEntry);
+  breachGlobalTimestamps.push(now);
+  next();
+});
+
+app.post('/api/breach-check', async (req, res) => {
+  if (isOffline || !HIBP_API_KEY) {
+    return res.status(503).json({
+      error: 'Breach check is not available in this version.',
+    });
+  }
+
+  const body = req.body;
+  if (!body || typeof body !== 'object' || body.confirmOwn !== true) {
+    return res.status(400).json({
+      error: 'Please confirm that this is your own address.',
+    });
+  }
+
+  const candidate = typeof body.email === 'string' ? body.email.trim() : '';
+  if (!candidate || candidate.length > 254 || !EMAIL_ADDRESS_RE.test(candidate)) {
+    return res.status(400).json({
+      error: 'Please enter a valid address (254 characters or fewer).',
+    });
+  }
+
+  const endpoint = `${HIBP_API_BASE_URL}/api/v3/breachedaccount/${encodeURIComponent(candidate)}?truncateResponse=false`;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        'hibp-api-key': HIBP_API_KEY,
+        'user-agent': 'Domino-teaching-tool',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (response.status === 404) {
+      return res.json({ found: false, count: 0, breaches: [] });
+    }
+    if (response.status === 401 || response.status === 403) {
+      console.warn(`[HIBP UNAVAILABLE ${response.status}]`);
+      return res.status(502).json({
+        error: 'Breach check service is temporarily unavailable.',
+      });
+    }
+    if (response.status === 429) {
+      return res.status(429).json({
+        error: 'Too many checks right now, try again in a minute',
+      });
+    }
+    if (response.status === 400) {
+      return res.status(400).json({
+        error: 'Please enter a valid address.',
+      });
+    }
+    if (!response.ok) {
+      console.warn(`[HIBP NON-200 ${response.status}]`);
+      return res.status(502).json({
+        error: 'Breach check service is temporarily unavailable.',
+      });
+    }
+
+    const rawList = await response.json();
+    const list = Array.isArray(rawList) ? rawList : [];
+    const nonSensitive = list.filter((b) => b && b.IsSensitive !== true);
+    const sorted = [...nonSensitive].sort((a, b) =>
+      String(b?.BreachDate || '').localeCompare(String(a?.BreachDate || ''))
+    );
+    const breaches = sorted.slice(0, 5).map((b) => {
+      const parsedYear = Number.parseInt(String(b?.BreachDate || '').slice(0, 4), 10);
+      return {
+        title: String(b?.Title || b?.Name || 'Unknown breach'),
+        year: Number.isFinite(parsedYear) ? parsedYear : null,
+        dataClasses: Array.isArray(b?.DataClasses)
+          ? b.DataClasses.slice(0, 6).map((c) => String(c))
+          : [],
+      };
+    });
+
+    return res.json({
+      found: nonSensitive.length > 0,
+      count: nonSensitive.length,
+      breaches,
+    });
+  } catch {
+    console.warn('[HIBP BREACH-CHECK ERROR]');
+    return res.status(502).json({
+      error: 'Breach check service is temporarily unavailable.',
+    });
+  }
 });
 
 // ----------------------------------------------------

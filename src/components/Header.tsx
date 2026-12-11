@@ -9,17 +9,19 @@ import {
   CheckCircle2,
   ShieldCheck,
   Play,
+  Gamepad2,
 } from 'lucide-react';
 import { AI_PRIVACY_SENTENCE, checkGeminiSelfTest, formatSelfTestStatus, getAiDiagnosis, SelfTestResult } from '../utils/aiClient';
-import { VerificationBadge } from './VerificationBadge';
+import { BREACH_CHECK_PRIVACY_SENTENCE } from '../utils/breachClient';
 
 interface HeaderProps {
   selectedCount: number;
   selectedIds?: string[];
   totalAvailable: number;
-  activeView: 'picker' | 'simulation';
-  onViewChange: (view: 'picker' | 'simulation') => void;
+  activeView: 'picker' | 'simulation' | 'game';
+  onViewChange: (view: 'picker' | 'simulation' | 'game') => void;
   onOpenEmergency: () => void;
+  onOpenMethodology?: () => void;
   aiMode: boolean;
   onToggleAiMode: () => void;
   showAiNotice: boolean;
@@ -65,11 +67,12 @@ const DominoBrandMark: React.FC = () => (
 
 export const Header: React.FC<HeaderProps> = ({
   selectedCount,
-  selectedIds = [],
+  selectedIds: _selectedIds = [],
   totalAvailable,
   activeView,
   onViewChange,
   onOpenEmergency,
+  onOpenMethodology,
   aiMode,
   onToggleAiMode,
   showAiNotice,
@@ -103,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
   const aiDiagnosisText = !isTesting && selfTest ? getAiDiagnosis(selfTest) : '';
 
   return (
-    <header className="w-full border-b border-[#E6DFD5] bg-white/95 backdrop-blur-sm lg:sticky lg:top-0 z-40 px-4 py-2 sm:px-6">
+    <header className="w-full border-b border-[#E6DFD5] bg-white/95 backdrop-blur-sm shadow-[0_2px_12px_rgba(27,37,64,0.06)] lg:sticky lg:top-0 z-40 px-4 py-2 sm:px-6">
       {/* One-Line Notice on First AI Use */}
       {showAiNotice && (
         <div
@@ -132,6 +135,9 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                     <p>
                       {AI_PRIVACY_SENTENCE}
+                    </p>
+                    <p>
+                      {BREACH_CHECK_PRIVACY_SENTENCE}
                     </p>
                   </div>
                 </details>
@@ -165,7 +171,14 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="font-display font-bold text-lg sm:text-xl text-[#1B2540] leading-tight">
                 Domino
               </h1>
-              <VerificationBadge serviceIds={selectedIds} title="Selected apps" />
+              <button
+                type="button"
+                data-how-model-works="true"
+                onClick={onOpenMethodology}
+                className="text-sm font-semibold text-[#0F6E8C] underline underline-offset-2 hover:text-[#0B566E] cursor-pointer whitespace-nowrap"
+              >
+                How the model works
+              </button>
               {aiMode ? (
                 <span
                   className={`inline-flex items-center gap-1 text-sm px-2 py-0.5 rounded-full border font-semibold ${
@@ -196,8 +209,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right: Navigation, AI toggle, Share & Emergency */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap lg:flex-nowrap shrink-0">
+        {/* Right: Navigation, AI toggle, Game, Share & Emergency */}
+        <div className="flex items-center gap-1 sm:gap-2 flex-wrap lg:flex-nowrap shrink-0">
           <div className="flex rounded-xl border border-[#E6DFD5] p-0.5 bg-[#FAF7F2] text-sm">
             <button
               onClick={() => onViewChange('picker')}
@@ -226,15 +239,30 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <button
+            type="button"
+            data-nav-game="true"
+            onClick={() => onViewChange('game')}
+            className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm font-bold border transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeView === 'game'
+                ? 'bg-[#0F6E8C] text-white border-[#0F6E8C] shadow-sm'
+                : 'bg-[#E8F4F8] text-[#0F6E8C] border-[#A8D4E2] hover:bg-[#D8ECF3]'
+            }`}
+            title="Play Defend the chain offline game"
+          >
+            <Gamepad2 className="hidden sm:inline w-3.5 h-3.5 shrink-0" />
+            <span>Defend the chain</span>
+          </button>
+
+          <button
             onClick={onToggleAiMode}
-            className={`px-2.5 py-1 rounded-xl text-sm font-semibold border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+            className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm font-semibold border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
               aiMode
                 ? 'bg-[#0F6E8C] text-white border-[#0F6E8C]'
                 : 'bg-white text-[#4B5568] border-[#E6DFD5] hover:border-[#0F6E8C] hover:text-[#1B2540]'
             }`}
             title="Toggle optional Gemini AI mode"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="hidden sm:inline w-3.5 h-3.5" />
             <span>AI: {aiMode ? 'On' : 'Off'}</span>
           </button>
 
@@ -251,10 +279,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenEmergency}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#F2B5AE] bg-[#FEF0EE] hover:bg-[#FCE3DF] text-[#9E2118] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl border border-[#F2B5AE] bg-[#FEF0EE] hover:bg-[#FCE3DF] text-[#9E2118] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
             title="Open printable emergency action checklist"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="hidden sm:inline w-3.5 h-3.5" />
             <span>Emergency card</span>
           </button>
         </div>

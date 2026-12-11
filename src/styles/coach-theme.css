@@ -39,9 +39,10 @@
   --border-strong: #D3C9BC;
 
   --shadow-card: 0 4px 16px rgba(27, 37, 64, 0.06), 0 1px 3px rgba(27, 37, 64, 0.04);
-  --shadow-card-hover: 0 8px 24px rgba(27, 37, 64, 0.09), 0 2px 6px rgba(27, 37, 64, 0.05);
+  --shadow-card-hover: 0 10px 26px rgba(15, 110, 140, 0.1), 0 2px 6px rgba(27, 37, 64, 0.05);
 
   --font-display: 'Fraunces', Georgia, serif;
+  --font-condensed: 'Barlow Condensed', 'Bahnschrift', 'Arial Narrow', var(--font-display);
   --font-body: 'Nunito', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
 }
 
@@ -67,6 +68,11 @@
 
   body {
     font-size: 16px;
+    background-image:
+      radial-gradient(rgba(15, 110, 140, 0.07) 1px, transparent 1px),
+      linear-gradient(180deg, #FDFBF7 0%, #FAF7F2 55%, #F4EEE5 100%);
+    background-size: 22px 22px, 100% 100%;
+    background-attachment: scroll;
   }
 }
 
@@ -97,14 +103,20 @@
   transition: box-shadow 0.3s ease-out, border-color 0.3s ease-out, background-color 0.3s ease-out;
 }
 
-.coach-card:hover {
+.coach-card:hover,
+.coach-card:focus-within {
   box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-strong);
 }
 
 /* 12px Rounded Coach Buttons */
 .coach-btn {
   border-radius: 12px;
-  transition: background-color 0.25s ease-out, border-color 0.25s ease-out, box-shadow 0.25s ease-out, transform 0.25s ease-out;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.coach-btn:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(27, 37, 64, 0.08);
 }
 
 /* Accessible keyboard focus ring on every interactive element */
@@ -115,9 +127,9 @@ select:focus-visible,
 [role="button"]:focus-visible,
 [role="checkbox"]:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2.5px solid var(--primary);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(15, 110, 140, 0.18);
+  box-shadow: 0 0 0 4px rgba(15, 110, 140, 0.2);
 }
 
 /* Tooltip Styling (Light Coach Card) */
@@ -231,4 +243,112 @@ select:focus-visible,
   .settings-list-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Defend the chain — Full-bleed Dark Arcade Tabletop & Physical Domino Pieces */
+.domino-arcade-stage {
+  background-color: #071B24;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 14% 18%, rgba(252, 224, 176, 0.14), rgba(19, 86, 110, 0.22) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 50% at 88% 85%, rgba(20, 128, 134, 0.16), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #09222D 0%, #061822 100%);
+  background-size: 100% 100%, 100% 100%, 22px 22px, 100% 100%;
+}
+
+.domino-tabletop {
+  background-color: rgba(8, 33, 44, 0.84);
+  background-image:
+    radial-gradient(circle at 20% 12%, rgba(255, 232, 188, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(16, 62, 79, 0.55) 0%, rgba(7, 25, 35, 0.85) 100%);
+  border: 1px solid rgba(145, 203, 222, 0.22);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 48px rgba(2, 11, 16, 0.52),
+    inset 0 1px 0 rgba(255, 244, 220, 0.14);
+}
+
+.domino-tile {
+  transform-origin: center bottom;
+}
+
+.domino-tile-animate {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease-out,
+    border-color 0.28s ease-out,
+    box-shadow 0.28s ease-out;
+}
+
+.domino-tile-static {
+  transition: none !important;
+}
+
+.domino-tile-neutral {
+  background: linear-gradient(165deg, #FFFDF7 0%, #F4EBD8 100%);
+  border: 2px solid #E2D6BF;
+  color: #182338;
+  box-shadow:
+    3px 6px 0 #B6A68B,
+    0 12px 22px rgba(2, 11, 16, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.domino-tile-exposed {
+  background: linear-gradient(165deg, #FFF2EF 0%, #FFDCD6 100%);
+  border: 2px solid #E97265;
+  color: #841A10;
+  transform: perspective(650px) rotateX(12deg) rotate(-4deg) translateY(5px);
+  box-shadow:
+    2px 4px 0 #B93F33,
+    0 8px 14px rgba(2, 11, 16, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.domino-tile-standing {
+  background: linear-gradient(165deg, #F4FCF7 0%, #D9F2E4 100%);
+  border: 2px solid #5BC08E;
+  color: #0C472B;
+  transform: perspective(650px) rotateX(0deg) rotate(0deg) translateY(0);
+  box-shadow:
+    3px 6px 0 #378D64,
+    0 14px 24px rgba(2, 11, 16, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.domino-tile-recovered {
+  box-shadow:
+    3px 6px 0 #378D64,
+    0 0 0 3px rgba(126, 240, 184, 0.82),
+    0 14px 28px rgba(34, 181, 115, 0.32);
+}
+
+.domino-pip-inset {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .domino-tile,
+  .domino-tile-animate,
+  .domino-tile-exposed,
+  .domino-tile-standing {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .domino-tile-exposed {
+    transform: rotate(-3deg) translateY(4px);
+  }
+}
+
+/* Keep Leaflet map attribution readable (>= 14px) and non-blocking */
+.leaflet-container .leaflet-control-attribution {
+  font-size: 14px !important;
+  line-height: 1.3 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1B2540 !important;
+}
+
+.font-arcade {
+  font-family: var(--font-condensed);
+  letter-spacing: 0.015em;
 }

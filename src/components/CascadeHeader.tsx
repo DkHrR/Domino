@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useId } from 'react';
 import { CascadeResult } from '../types/engine';
 import { AttackConfig, ServiceGraphData } from '../types/graph';
 import { SupportedLanguage } from '../utils/aiClient';
-import { VerificationBadge } from './VerificationBadge';
 import { CascadeExplainActions } from './CascadeExplainActions';
 import {
   DoorClosed,
@@ -113,7 +112,7 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
           hideActions && attack !== null ? 'lg:rounded-b-none lg:border-b-0 lg:pb-0' : ''
         }`}
       >
-        {/* Row 1: Headline + Model Estimate Badge + About these numbers */}
+        {/* Row 1: Headline */}
         <div className="flex items-start justify-between gap-2">
           <div data-cascade-headline="true" className="min-w-0">
             {!attack ? (
@@ -137,12 +136,6 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
                 of {accountPossessive} <span className="font-numeric">{accountsTotal}</span> accounts exposed
               </h2>
             )}
-          </div>
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <VerificationBadge
-              serviceIds={graph.nodes.map((n) => n.id)}
-              title="Active model"
-            />
           </div>
         </div>
 
@@ -233,7 +226,7 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
                   </button>
                 </div>
                 <p className="text-sm text-[#1B2540] leading-relaxed">
-                  What you are seeing: a teaching model, not a scan of your real accounts. App rules are estimates unless a badge says Checked; tap a badge to see what was checked. What the numbers mean: how many of your chosen apps this model says could be reached after one weak link falls. It is not the chance of being attacked. Not modelled: codes that show on a locked screen when message previews are on; how fast you notice and react; UPI PIN resets using debit-card or Aadhaar details; settings that differ by bank, school or phone.
+                  What you are seeing: a teaching model, not a scan of your real accounts. App rules combine documented help-page facts with model estimates; open How the model works in the top bar to see what was checked. What the numbers mean: how many of your chosen apps this model says could be reached after one weak link falls. It is not the chance of being attacked. Not modelled: codes that show on a locked screen when message previews are on; how fast you notice and react; UPI PIN resets using debit-card or Aadhaar details; settings that differ by bank, school or phone.
                 </p>
               </div>
             )}

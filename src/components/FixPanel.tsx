@@ -232,8 +232,10 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                         -<span className="font-numeric">{counts.saved}</span> accounts
                       </span>
                       <span
-                        className={`text-sm font-bold ${
-                          allActive ? 'text-[#0F6E8C]' : 'text-[#0F6E8C]'
+                        className={`text-sm font-bold px-2 py-0.5 rounded-lg ${
+                          allActive
+                            ? 'bg-[#E8F4F8] text-[#0F6E8C] border border-[#A8D4E2]'
+                            : 'bg-gradient-to-r from-[#0F6E8C] to-[#0B566E] text-white shadow-xs'
                         }`}
                       >
                         {allActive ? '✓ Active' : '+ Apply'}

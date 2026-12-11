@@ -23,30 +23,35 @@ const ATTACK_OPTIONS: Array<{
   label: string;
   shortDesc: string;
   icon: React.ComponentType<{ className?: string }>;
+  iconTintClass: string;
 }> = [
   {
     type: 'sim_swap',
     label: 'Sim swap fraud',
     shortDesc: 'Someone gets a duplicate of your SIM card from your mobile operator.',
     icon: Radio,
+    iconTintClass: 'bg-[#E8F4F8] text-[#0F6E8C]',
   },
   {
     type: 'phone_stolen',
     label: 'Stolen phone',
     shortDesc: 'Your phone is physically taken while unlocked or with an unprotected SIM.',
     icon: Smartphone,
+    iconTintClass: 'bg-[#FEF6E6] text-[#8A5300]',
   },
   {
     type: 'email_hacked',
     label: 'Breached email',
     shortDesc: 'Someone gets access to your main Gmail inbox and reset links.',
     icon: Mail,
+    iconTintClass: 'bg-[#EEF2FF] text-[#3730A3]',
   },
   {
     type: 'password_leaked',
     label: 'Leaked password',
     shortDesc: 'One app leaks your password and it is tried on your other apps.',
     icon: KeyRound,
+    iconTintClass: 'bg-[#F3E8FF] text-[#6B21A8]',
   },
 ];
 
@@ -183,13 +188,14 @@ export const AttackBar: React.FC<AttackBarProps> = ({
             <button
               key={opt.type}
               data-attack-button={opt.type}
+              aria-pressed={isActive}
               onClick={() => handleAttackTypeChange(opt.type)}
               title={opt.shortDesc}
               className={`coach-btn ${
                 currentAttack !== null ? 'px-2.5 py-1.5 lg:px-3.5 lg:py-2' : 'p-2.5 lg:px-3.5 lg:py-2'
               } border text-left flex items-center gap-2.5 transition-all duration-300 motion-reduce:transition-none cursor-pointer lg:flex-1 ${
                 isActive
-                  ? 'border-[#D94E41] bg-[#FEF0EE] shadow-sm'
+                  ? 'border-[#D94E41] bg-[#FEF0EE] shadow-[inset_4px_0_0_#D94E41,0_4px_12px_rgba(217,78,65,0.12)]'
                   : 'border-[#E6DFD5] bg-white hover:border-[#0F6E8C] hover:bg-[#FAF7F2] shadow-sm'
               }`}
             >
@@ -197,7 +203,7 @@ export const AttackBar: React.FC<AttackBarProps> = ({
                 className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                   isActive
                     ? 'bg-[#D94E41] text-white'
-                    : 'bg-[#E8F4F8] text-[#0F6E8C]'
+                    : opt.iconTintClass
                 }`}
               >
                 <Icon className="w-4 h-4" />
