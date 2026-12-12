@@ -353,7 +353,7 @@ export const App: React.FC = () => {
             data-ai-privacy-bar="true"
             className="w-full border-b border-[#EDC678] bg-[#FEF6E6] px-4 sm:px-6 py-2 text-sm text-[#7A4B00]"
           >
-            <div className="max-w-7xl mx-auto">
+            <div className="max-w-[1440px] mx-auto">
               {AI_PRIVACY_SENTENCE}
             </div>
           </div>
@@ -364,7 +364,7 @@ export const App: React.FC = () => {
         className={`flex-1 w-full print:hidden ${
           activeView === 'game'
             ? 'p-0'
-            : `max-w-7xl mx-auto px-4 sm:px-6 ${
+            : `max-w-[1440px] mx-auto px-4 sm:px-6 ${
                 attack !== null ? 'py-1.5 lg:py-3 space-y-1.5 lg:space-y-2.5' : 'py-2.5 sm:py-3 space-y-2.5'
               }`
         }`}
@@ -697,7 +697,7 @@ export const App: React.FC = () => {
       </main>
 
       <footer className="w-full border-t border-[#E6DFD5] py-5 px-4 text-sm text-[#4B5568] bg-white/80 print:hidden">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             <span className="font-display font-bold text-[#1B2540]">Domino</span> ·{' '}
             {aiMode

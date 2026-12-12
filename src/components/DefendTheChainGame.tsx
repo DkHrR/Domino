@@ -413,6 +413,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
   const startingExposed = baselineCascade?.blastRadius.accountsFallen ?? 0;
   const totalAccounts = gameAccounts.length;
   const currentExposed = currentCascade?.blastRadius.accountsFallen ?? startingExposed;
+  const currentPartialCount = currentPartialIds.size;
   const isRoundComplete =
     gameAttack !== null && (currentExposed === 0 || picks.length >= MAX_PICKS);
   const score = Math.max(0, startingExposed - currentExposed);
@@ -720,6 +721,8 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                       >
                         {latestPick.delta === 0
                           ? `${latestPick.prevCount} → ${latestPick.newCount} · No change this turn`
+                          : currentPartialCount > 0
+                          ? `${latestPick.prevCount} → ${latestPick.newCount} exposed, ${currentPartialCount} of them with only a PIN left`
                           : `${latestPick.prevCount} → ${latestPick.newCount} exposed`}
                       </span>
                       <span className="text-sm sm:text-base font-semibold text-[#D4E6ED]">
@@ -736,6 +739,9 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                     >
                       <span className="font-arcade font-extrabold text-3xl sm:text-4xl text-[#FFA89E] font-numeric">
                         {startingExposed} of {totalAccounts} exposed
+                        {currentPartialCount > 0
+                          ? `, ${currentPartialCount} of them with only a PIN left`
+                          : ''}
                       </span>
                       <span className="text-sm sm:text-base text-[#BDD6DF]">
                         Play your first defence card below
@@ -891,6 +897,9 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                     className="text-base sm:text-lg font-semibold text-[#FAF5EB] font-numeric"
                   >
                     {currentExposed} of {totalAccounts} still exposed in this model
+                    {currentPartialCount > 0
+                      ? `, ${currentPartialCount} of them with only a PIN left`
+                      : ''}
                   </p>
                 </div>
 
@@ -1079,7 +1088,8 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                 className="lg:col-span-8 domino-tabletop p-3.5 sm:p-5 space-y-3"
               >
                 <div className="font-arcade font-bold uppercase text-lg text-[#BDD6DF]">
-                  Final board ({totalAccounts - currentExposed} standing · {currentExposed} exposed)
+                  Final board ({totalAccounts - currentExposed} standing · {currentExposed} exposed
+                  {currentPartialCount > 0 ? `, ${currentPartialCount} with only a PIN left` : ''})
                 </div>
                 {boardDominoRows}
               </div>

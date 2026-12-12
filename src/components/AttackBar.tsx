@@ -22,6 +22,7 @@ const ATTACK_OPTIONS: Array<{
   type: AttackType;
   label: string;
   shortDesc: string;
+  neutralLine: string;
   icon: React.ComponentType<{ className?: string }>;
   iconTintClass: string;
 }> = [
@@ -29,6 +30,7 @@ const ATTACK_OPTIONS: Array<{
     type: 'sim_swap',
     label: 'Sim swap fraud',
     shortDesc: 'Someone gets a duplicate of your SIM card from your mobile operator.',
+    neutralLine: 'Someone else gets your SMS codes.',
     icon: Radio,
     iconTintClass: 'bg-[#E8F4F8] text-[#0F6E8C]',
   },
@@ -36,6 +38,7 @@ const ATTACK_OPTIONS: Array<{
     type: 'phone_stolen',
     label: 'Stolen phone',
     shortDesc: 'Your phone is physically taken while unlocked or with an unprotected SIM.',
+    neutralLine: 'Someone takes your phone.',
     icon: Smartphone,
     iconTintClass: 'bg-[#FEF6E6] text-[#8A5300]',
   },
@@ -43,6 +46,7 @@ const ATTACK_OPTIONS: Array<{
     type: 'email_hacked',
     label: 'Breached email',
     shortDesc: 'Someone gets access to your main Gmail inbox and reset links.',
+    neutralLine: 'Someone opens your email.',
     icon: Mail,
     iconTintClass: 'bg-[#EEF2FF] text-[#3730A3]',
   },
@@ -50,6 +54,7 @@ const ATTACK_OPTIONS: Array<{
     type: 'password_leaked',
     label: 'Leaked password',
     shortDesc: 'One app leaks your password and it is tried on your other apps.',
+    neutralLine: 'A password you reuse gets out.',
     icon: KeyRound,
     iconTintClass: 'bg-[#F3E8FF] text-[#6B21A8]',
   },
@@ -171,11 +176,11 @@ export const AttackBar: React.FC<AttackBarProps> = ({
 
   return (
     <div className="w-full space-y-2">
-      {/* Neutral-state friendly prompt */}
+      {/* Neutral-state heading */}
       {currentAttack === null && (
-        <p className="text-sm font-semibold text-[#4B5568]">
-          Pick something that could go wrong and watch what happens
-        </p>
+        <h2 className="font-display text-base font-bold text-[#1B2540]">
+          Step 1: Pick what goes wrong
+        </h2>
       )}
 
       {/* 4 Attack Buttons: 2x2 grid on mobile (no horizontal scroller), single row on desktop */}
@@ -216,6 +221,11 @@ export const AttackBar: React.FC<AttackBarProps> = ({
                 >
                   {opt.label}
                 </span>
+                {currentAttack === null && (
+                  <span className="text-sm text-[#4B5568] block leading-snug mt-0.5">
+                    {opt.neutralLine}
+                  </span>
+                )}
               </div>
             </button>
           );

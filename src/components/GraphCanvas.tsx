@@ -232,13 +232,13 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       : ['Attack source', 'PIN is the last barrier', 'Exposed', 'Not reached'];
     const steps = attack ? ['Weak link', '1 step from the weak link', '2 steps from the weak link'] : [];
     const cardWidth = computeCardWidth({ names, statuses, steps });
-    const cardHeight = 100;
+    const cardHeight = 70;
     const colSpacing = cardWidth + 36;
     const subColSpacing = cardWidth + 36;
-    const rowSpacing = 112;
+    const rowSpacing = 76;
     const startX = 12;
     const rightMargin = 12;
-    const startY = 38;
+    const startY = 36;
     const MAX_PER_SINGLE_COL = 10;
 
     const col0: ServiceNode[] = [];
@@ -368,8 +368,8 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         col0OffsetY + col0.length * rowSpacing,
         startY + col1Rows * rowSpacing,
         col2OffsetY + col2.length * col2RowSpacing,
-        460
-      ) + 30;
+        300
+      ) + 18;
 
     return {
       positions,
@@ -406,10 +406,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         const sourcePos = layout.posMap.get(sourceId);
         if (!sourcePos) continue;
 
-        const startX = sourcePos.x + sourcePos.width;
-        const startY = sourcePos.y + sourcePos.height / 2;
-        const endX = pos.x;
-        const endY = pos.y + pos.height / 2;
+        const isSameCol = Math.abs(sourcePos.x - pos.x) < 10;
+        let startX = sourcePos.x + sourcePos.width;
+        let startY = sourcePos.y + sourcePos.height / 2;
+        let endX = pos.x;
+        let endY = pos.y + pos.height / 2;
 
         const trace = traceMap.get(targetNode.id);
         const isBreached = Boolean(
@@ -419,8 +420,42 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               (mechanism === 'other_account:primary_email' && trace.via === 'other_account:gmail'))
         );
 
-        const dx = Math.max(40, (endX - startX) * 0.5);
-        const d = `M ${startX} ${startY} C ${startX + dx} ${startY}, ${endX - dx} ${endY}, ${endX} ${endY}`;
+        let d = '';
+        if (isSameCol) {
+          const upperToLower = sourcePos.y <= pos.y;
+          startX = sourcePos.x + sourcePos.width / 2;
+          startY = upperToLower ? sourcePos.y + sourcePos.height : sourcePos.y;
+          endX = pos.x + pos.width / 2;
+          endY = upperToLower ? pos.y : pos.y + pos.height;
+          d = `M ${startX} ${startY} L ${endX} ${endY}`;
+        } else {
+          const bandTop = Math.min(startY, endY) - 8;
+          const bandBottom = Math.max(startY, endY) + 8;
+          const blocking = layout.positions.filter(
+            (other) =>
+              other.node.id !== sourcePos.node.id &&
+              other.node.id !== pos.node.id &&
+              other.x < endX - 2 &&
+              other.x + other.width > startX + 2
+          );
+          const crossesCard = blocking.some(
+            (other) => other.y < bandBottom && other.y + other.height > bandTop
+          );
+
+          if (crossesCard && endX - startX > 72) {
+            const minObsY = Math.min(...blocking.map((o) => o.y));
+            const maxObsY = Math.max(...blocking.map((o) => o.y + o.height));
+            const topBypassY = Math.max(24, minObsY - 10);
+            const bottomBypassY = Math.min(layout.svgHeight - 8, maxObsY + 10);
+            const avgY = (startY + endY) / 2;
+            const useTop = Math.abs(avgY - topBypassY) <= Math.abs(bottomBypassY - avgY);
+            const bypassY = useTop ? topBypassY : bottomBypassY;
+            d = `M ${startX} ${startY} C ${startX + 20} ${startY}, ${startX + 12} ${bypassY}, ${startX + 32} ${bypassY} L ${endX - 32} ${bypassY} C ${endX - 12} ${bypassY}, ${endX - 20} ${endY}, ${endX} ${endY}`;
+          } else {
+            const dx = Math.max(40, (endX - startX) * 0.5);
+            d = `M ${startX} ${startY} C ${startX + dx} ${startY}, ${endX - dx} ${endY}, ${endX} ${endY}`;
+          }
+        }
 
         list.push({
           id: `${sourceId}->${targetNode.id}:${mechanism}`,
@@ -448,7 +483,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
     if (prefersReducedMotion || !attack) {
       gsap.set('.graph-node', { opacity: 1, scale: 1 });
-      gsap.set('.graph-link', { opacity: 1 });
+      gsap.set('.graph-link', { opacity: !attack ? 0.35 : 1 });
       onAnimationComplete?.();
       return;
     }
@@ -668,7 +703,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           role="region"
           aria-label="How it spreads graph"
           onScroll={updateScrollState}
-          className="w-full overflow-x-auto overflow-y-hidden px-2 py-2 sm:px-2 sm:py-2 min-h-[340px] bg-[#FAF7F2]/40 focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]/40"
+          className="w-full overflow-x-auto overflow-y-hidden px-2 py-2 sm:px-2 sm:py-2 min-h-[280px] bg-[#FAF7F2]/40 focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]/40"
         >
         <svg
           ref={svgRef}
@@ -703,17 +738,28 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
             >
               <path d="M 0 2 L 8 5 L 0 8 z" fill="#94A3B8" />
             </marker>
+            <marker
+              id="arrow-faint"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="5"
+              markerHeight="5"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 2 L 8 5 L 0 8 z" fill="#94A3B8" fillOpacity="0.45" />
+            </marker>
           </defs>
 
           {/* Subtle Sentence-Case Column Labels */}
           <g>
-            <text x={layout.startX} y={20} fill="#4B5568" fontSize="14" fontWeight="700">
+            <text x={layout.startX} y={18} fill="#4B5568" fontSize="14" fontWeight="700">
               What your accounts depend on
             </text>
-            <text x={layout.col1XStart} y={20} fill="#4B5568" fontSize="14" fontWeight="700">
+            <text x={layout.col1XStart} y={18} fill="#4B5568" fontSize="14" fontWeight="700">
               Reset with your phone or email
             </text>
-            <text x={layout.col2XStart} y={20} fill="#4B5568" fontSize="14" fontWeight="700">
+            <text x={layout.col2XStart} y={18} fill="#4B5568" fontSize="14" fontWeight="700">
               Reset through another app
             </text>
           </g>
@@ -725,11 +771,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                 <path
                   d={link.d}
                   fill="none"
-                  stroke={link.isBreached ? '#D94E41' : '#CBD5E1'}
-                  strokeWidth={link.isBreached ? 2.5 : 1.5}
-                  markerEnd={link.isBreached ? 'url(#arrow-coral)' : 'url(#arrow-neutral)'}
+                  stroke={!attack ? '#CBD5E1' : link.isBreached ? '#D94E41' : '#CBD5E1'}
+                  strokeWidth={!attack ? 1.2 : link.isBreached ? 2.5 : 1.5}
+                  markerEnd={!attack ? 'url(#arrow-faint)' : link.isBreached ? 'url(#arrow-coral)' : 'url(#arrow-neutral)'}
                   className={`graph-link ${link.isBreached ? 'graph-link-breached' : ''}`}
-                  opacity={link.isBreached ? 0.95 : 0.75}
+                  opacity={!attack ? 0.35 : link.isBreached ? 0.95 : 0.75}
                 />
                 <path
                   d={link.d}
@@ -816,14 +862,14 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
                   {/* Left App/Category Icon Badge */}
                   <rect
-                    x="11"
-                    y="12"
-                    width="24"
-                    height="24"
-                    rx="7"
+                    x="10"
+                    y="6"
+                    width="22"
+                    height="22"
+                    rx="6"
                     fill={iconBg}
                   />
-                  <g transform="translate(15, 16)">
+                  <g transform="translate(13, 9)">
                     <path
                       d={glyphPath}
                       fill="none"
@@ -834,60 +880,72 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                     />
                   </g>
 
-                  {/* App Name (fitted by measured SVG width with 12px right margin) */}
-                  <FittedSvgText text={node.name} maxWidth={width - 42 - 12} x={42} y={29} />
+                  {/* App Name (fitted by measured SVG width with 10px right margin) */}
+                  <FittedSvgText text={node.name} maxWidth={width - 38 - 10} x={38} y={22} />
 
-                  {/* Status Chip (Icon + Text Label) */}
-                  <rect
-                    x="11"
-                    y="44"
-                    width={width - 22}
-                    height="24"
-                    rx="12"
-                    fill={chipBg}
-                  />
-
-                  {/* Small Status Icon inside Chip */}
+                  {/* Status: quiet grey text before attack, pill with icon when attack chosen */}
                   {!attack ? (
-                    <circle cx="22" cy="56" r="3" fill="none" stroke={chipText} strokeWidth="1.5" />
-                  ) : status === 'safe' ? (
-                    <path
-                      d="M 19 56 l 2.5 2.5 l 4.5 -5"
-                      fill="none"
-                      stroke={chipText}
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  ) : status === 'partial' ? (
-                    <g transform="translate(18, 50)">
-                      <rect x="1.5" y="5" width="7" height="5" rx="1.2" fill="none" stroke={chipText} strokeWidth="1.4" />
-                      <path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke={chipText} strokeWidth="1.4" />
-                    </g>
+                    <text
+                      x="38"
+                      y="44"
+                      fill="#64748B"
+                      fontSize="14"
+                      fontFamily="'Nunito', system-ui, sans-serif"
+                      fontWeight="600"
+                    >
+                      {statusLabel}
+                    </text>
                   ) : (
-                    <g transform="translate(18, 50)">
-                      <circle cx="5" cy="6" r="4.2" fill="none" stroke={chipText} strokeWidth="1.4" />
-                      <line x1="5" y1="3.8" x2="5" y2="6.3" stroke={chipText} strokeWidth="1.4" strokeLinecap="round" />
-                      <circle cx="5" cy="8.2" r="0.6" fill={chipText} />
-                    </g>
-                  )}
+                    <>
+                      <rect
+                        x="10"
+                        y="31"
+                        width={width - 20}
+                        height="19"
+                        rx="9.5"
+                        fill={chipBg}
+                      />
 
-                  <text
-                    x="31"
-                    y="61"
-                    fill={chipText}
-                    fontSize="14"
-                    fontFamily="'Nunito', system-ui, sans-serif"
-                    fontWeight="700"
-                  >
-                    {statusLabel}
-                  </text>
+                      {status === 'safe' ? (
+                        <path
+                          d="M 18 40.5 l 2.5 2.5 l 4.5 -5"
+                          fill="none"
+                          stroke={chipText}
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      ) : status === 'partial' ? (
+                        <g transform="translate(17, 34.5)">
+                          <rect x="1.5" y="5" width="7" height="5" rx="1.2" fill="none" stroke={chipText} strokeWidth="1.4" />
+                          <path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke={chipText} strokeWidth="1.4" />
+                        </g>
+                      ) : (
+                        <g transform="translate(17, 34.5)">
+                          <circle cx="5" cy="6" r="4.2" fill="none" stroke={chipText} strokeWidth="1.4" />
+                          <line x1="5" y1="3.8" x2="5" y2="6.3" stroke={chipText} strokeWidth="1.4" strokeLinecap="round" />
+                          <circle cx="5" cy="8.2" r="0.6" fill={chipText} />
+                        </g>
+                      )}
+
+                      <text
+                        x="30"
+                        y="45"
+                        fill={chipText}
+                        fontSize="14"
+                        fontFamily="'Nunito', system-ui, sans-serif"
+                        fontWeight="700"
+                      >
+                        {statusLabel}
+                      </text>
+                    </>
+                  )}
 
                   {/* Step distance from weak link */}
                   {wave >= 0 && (
                     <text
-                      x="18"
-                      y="84"
+                      x="14"
+                      y="63"
                       fill="#4B5568"
                       fontSize="14"
                       fontFamily="'Nunito', system-ui, sans-serif"

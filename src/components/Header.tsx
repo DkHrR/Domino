@@ -111,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
       {showAiNotice && (
         <div
           data-ai-panel="true"
-          className="max-w-7xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-[#FEF6E6] border border-[#EDC678] flex items-start justify-between gap-2 text-sm text-[#7A4B00]"
+          className="max-w-[1440px] mx-auto mb-2 px-3 py-1.5 rounded-xl bg-[#FEF6E6] border border-[#EDC678] flex items-start justify-between gap-2 text-sm text-[#7A4B00]"
         >
           <div className="flex-1 min-w-0">
             {!isTesting && selfTest && !selfTest.ok ? (
@@ -162,7 +162,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         {/* Left: Domino Brand Mark, Title, Badge, Full Unclipped Tagline */}
         <div className="flex items-start sm:items-center gap-2.5 min-w-0">
           <DominoBrandMark />
@@ -279,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenEmergency}
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl border border-[#F2B5AE] bg-[#FEF0EE] hover:bg-[#FCE3DF] text-[#9E2118] text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl border border-[#E6DFD5] bg-white hover:border-[#0F6E8C] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
             title="Open printable emergency action checklist"
           >
             <Printer className="hidden sm:inline w-3.5 h-3.5" />

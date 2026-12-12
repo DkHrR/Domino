@@ -184,6 +184,28 @@ export const FixPanel: React.FC<FixPanelProps> = ({
 
   return (
     <div className="w-full space-y-3">
+      {/* Neutral-state 3 numbered steps */}
+      {attack === null && (
+        <div className="coach-card p-4 space-y-2.5">
+          <ol className="space-y-2 text-sm text-[#1B2540]">
+            {[
+              'Pick what goes wrong',
+              'See what it reaches',
+              'Turn on fixes and watch the count drop',
+            ].map((stepText, idx) => (
+              <li key={stepText} className="flex items-start gap-2.5">
+                <span className="w-6 h-6 rounded-full bg-[#E8F4F8] border border-[#A8D4E2] text-[#0F6E8C] font-display font-bold text-sm flex items-center justify-center shrink-0">
+                  {idx + 1}
+                </span>
+                <span className="font-semibold leading-snug pt-0.5">
+                  {stepText}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {/* 1. Quick Defense Bundles (shown when an attack is chosen) */}
       {attack !== null && (
       <div className="coach-card p-4 space-y-2.5">
