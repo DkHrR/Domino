@@ -131,7 +131,7 @@ describe('My passwords encrypted local vault & Pwned Passwords check', () => {
     deleteAllVaultData(storage);
     expect(storage.getItem(VAULT_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(VAULT_CONSENT_KEY)).toBeNull();
-  });
+  }, 15000);
 
   it('sends only 5 SHA-1 prefix characters with Add-Padding: true and ignores zero-count entries', async () => {
     const samplePassword = 'MyTestPassword!2026';

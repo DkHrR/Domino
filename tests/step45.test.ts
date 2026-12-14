@@ -51,7 +51,7 @@ describe('Step 45: Tabletop Domino game board, round quiz, and badge consolidati
     expect(html).toContain('data-game-state="opening"');
     expect(html).toContain('data-game-opening-scene="true"');
     expect(html).toContain('Defend the chain');
-    expect(html).toContain('Ten accounts. Three moves. How far can you stop the fall?');
+    expect(html).toContain('Ten accounts. Three moves. How many can you keep standing?');
     expect(html).toContain('data-game-attack="sim_swap"');
     expect(html).toContain('data-game-attack="phone_stolen"');
     expect(html).toContain('data-game-attack="email_hacked"');

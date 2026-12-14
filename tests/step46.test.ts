@@ -78,7 +78,7 @@ describe('Step 46: XposedOrNot Email breach check, Stolen phone map, and arcade 
     );
     expect(gameSrc).toContain('domino-arcade-stage');
     expect(gameSrc).toContain('font-arcade');
-    expect(gameSrc).toContain('still exposed in this model');
+    expect(gameSrc).toContain('The best three moves in this model leave');
     expect(gameSrc).not.toContain('text-xs');
     expect(gameSrc).not.toMatch(/\bfetch\s*\(/);
   });

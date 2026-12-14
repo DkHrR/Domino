@@ -26,6 +26,7 @@ import {
   GamePickRecord,
   QuizQuestion,
 } from '../utils/gameQuiz';
+import { computeBestGameMoves } from '../utils/gameBestMoves';
 
 export { type GamePickRecord } from '../utils/gameQuiz';
 
@@ -127,91 +128,7 @@ const AttackSilhouette: React.FC<{ type: AttackType; className?: string }> = ({
   }
 };
 
-/**
- * Architectural side-lit opening illustration: an oversized warm-ivory domino
- * casting a long shadow across a staggered cascade run of smaller pieces.
- */
-const OpeningDominoIllustration: React.FC = () => (
-  <svg
-    viewBox="0 0 420 230"
-    fill="none"
-    aria-hidden="true"
-    className="w-full h-32 sm:h-52 lg:h-56 select-none"
-  >
-    <defs>
-      <linearGradient id="stageGlow" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#FFE8B8" stopOpacity="0.26" />
-        <stop offset="100%" stopColor="#071B24" stopOpacity="0" />
-      </linearGradient>
-      <linearGradient id="heroTileFace" x1="0" y1="0" x2="0.2" y2="1">
-        <stop offset="0%" stopColor="#FFFDF8" />
-        <stop offset="100%" stopColor="#EFE4CF" />
-      </linearGradient>
-      <linearGradient id="castShadowGrad" x1="0" y1="0" x2="1" y2="0.3">
-        <stop offset="0%" stopColor="#020B10" stopOpacity="0.78" />
-        <stop offset="100%" stopColor="#020B10" stopOpacity="0" />
-      </linearGradient>
-    </defs>
 
-    {/* Warm studio key-light sweep */}
-    <ellipse cx="145" cy="115" rx="185" ry="95" fill="url(#stageGlow)" />
-
-    {/* Long cast shadow thrown rightward across the table */}
-    <polygon points="104,198 395,182 352,216 95,214" fill="url(#castShadowGrad)" />
-
-    {/* Short run of smaller domino silhouettes receding into coral cascade */}
-    <g opacity="0.92">
-      <g transform="translate(178 96) rotate(8 16 45)">
-        <rect x="6" y="4" width="32" height="90" rx="6" fill="#B5C9D1" />
-        <rect x="0" y="0" width="32" height="90" rx="6" fill="#F2E9D8" stroke="#D3C4AA" strokeWidth="1.5" />
-        <line x1="5" y1="45" x2="27" y2="45" stroke="#BFB097" strokeWidth="2" />
-        <circle cx="16" cy="22" r="3" fill="#182338" />
-        <circle cx="10" cy="60" r="2.6" fill="#182338" />
-        <circle cx="22" cy="74" r="2.6" fill="#182338" />
-      </g>
-
-      <g transform="translate(226 108) rotate(22 16 45)">
-        <rect x="5" y="4" width="30" height="82" rx="6" fill="#9E3B31" />
-        <rect x="0" y="0" width="30" height="82" rx="6" fill="#FFE5E0" stroke="#E57366" strokeWidth="1.5" />
-        <line x1="5" y1="41" x2="25" y2="41" stroke="#DF8B81" strokeWidth="2" />
-        <circle cx="10" cy="20" r="2.5" fill="#841A10" />
-        <circle cx="20" cy="20" r="2.5" fill="#841A10" />
-        <circle cx="15" cy="61" r="2.5" fill="#841A10" />
-      </g>
-
-      <g transform="translate(278 124) rotate(40 15 40)">
-        <rect x="4" y="3" width="28" height="74" rx="5" fill="#8F3027" />
-        <rect x="0" y="0" width="28" height="74" rx="5" fill="#FAD4CD" stroke="#DE6255" strokeWidth="1.5" />
-        <line x1="4" y1="37" x2="24" y2="37" stroke="#D87D72" strokeWidth="1.8" />
-        <circle cx="14" cy="18" r="2.4" fill="#841A10" />
-        <circle cx="14" cy="56" r="2.4" fill="#841A10" />
-      </g>
-
-      <g transform="translate(332 146) rotate(64 14 35)">
-        <rect x="0" y="0" width="26" height="66" rx="5" fill="#F2B8AF" stroke="#CF5245" strokeWidth="1.4" />
-        <line x1="4" y1="33" x2="22" y2="33" stroke="#CC6F64" strokeWidth="1.5" />
-      </g>
-    </g>
-
-    {/* Oversized Hero Standing Domino */}
-    <g transform="translate(46 20)">
-      {/* 3D thickness slab */}
-      <rect x="12" y="10" width="84" height="176" rx="13" fill="#B5A488" />
-      {/* Main warm ivory beveled face */}
-      <rect x="0" y="0" width="84" height="176" rx="13" fill="url(#heroTileFace)" stroke="#FAF4E8" strokeWidth="2" />
-      {/* Dividing groove & brass rivet */}
-      <line x1="12" y1="88" x2="72" y2="88" stroke="#C5B59B" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="42" cy="88" r="3.5" fill="#C49A45" />
-      {/* Inset upper pips (1-spot trigger) */}
-      <circle cx="42" cy="44" r="8" fill="#182338" />
-      {/* Inset lower pips (4-spot chain) */}
-      <circle cx="24" cy="118" r="7" fill="#0F6E8C" />
-      <circle cx="60" cy="118" r="7" fill="#0F6E8C" />
-      <circle cx="24" cy="148" r="7" fill="#0F6E8C" />
-      <circle cx="60" cy="148" r="7" fill="#0F6E8C" />
-    </g>
-  </svg>
-);
 
 const GAME_ATTACKS: Array<{
   type: AttackType;
@@ -350,6 +267,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
   const [enabledProtections, setEnabledProtections] = useState<Set<string>>(() => new Set());
   const [picks, setPicks] = useState<InternalGamePick[]>([]);
   const [animatedTileIds, setAnimatedTileIds] = useState<Set<string>>(() => new Set());
+  const [showBestMoves, setShowBestMoves] = useState(false);
 
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
@@ -395,6 +313,16 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
     );
   }, [quickDemoGraph, gameAttack]);
 
+  const accountNameById = useMemo(
+    () => new Map(gameAccounts.map((a) => [a.id, a.name])),
+    [gameAccounts]
+  );
+
+  const bestMovesResult = useMemo(() => {
+    if (!gameAttack) return null;
+    return computeBestGameMoves(quickDemoGraph, gameAttack, availableBundles, MAX_PICKS);
+  }, [quickDemoGraph, gameAttack, availableBundles]);
+
   const currentExposedIds = useMemo(() => {
     if (!currentCascade) return new Set<string>();
     return new Set(currentCascade.fallen.filter((id) => id !== 'phone_number'));
@@ -404,11 +332,6 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
     if (!currentCascade) return new Set<string>();
     return new Set(currentCascade.partial.filter((id) => id !== 'phone_number'));
   }, [currentCascade]);
-
-  const baselineExposedIds = useMemo(() => {
-    if (!baselineCascade) return new Set<string>();
-    return new Set(baselineCascade.fallen.filter((id) => id !== 'phone_number'));
-  }, [baselineCascade]);
 
   const startingExposed = baselineCascade?.blastRadius.accountsFallen ?? 0;
   const totalAccounts = gameAccounts.length;
@@ -447,6 +370,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
     setEnabledProtections(new Set());
     setPicks([]);
     setAnimatedTileIds(new Set(tippedIds));
+    setShowBestMoves(false);
     resetQuizState();
   };
 
@@ -457,6 +381,16 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
     setEnabledProtections(new Set());
     setPicks([]);
     setAnimatedTileIds(new Set(baseTipped));
+    setShowBestMoves(false);
+    resetQuizState();
+  };
+
+  const handleTryAnotherAttack = () => {
+    setSelectedAttackType(null);
+    setEnabledProtections(new Set());
+    setPicks([]);
+    setAnimatedTileIds(new Set());
+    setShowBestMoves(false);
     resetQuizState();
   };
 
@@ -518,13 +452,32 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
     const isExposed = currentExposedIds.has(acct.id);
     const isPartial = currentPartialIds.has(acct.id);
     const isJustRecovered = latestRecoveredSet.has(acct.id);
-    const wasPreviouslyExposed = baselineExposedIds.has(acct.id);
     const shouldAnimate = !prefersReducedMotion && animatedTileIds.has(acct.id);
 
-    const tileState = isExposed ? 'exposed' : 'standing';
-    const stateClass =
-      tileState === 'exposed' ? 'domino-tile-exposed' : 'domino-tile-standing';
-    const dotClass = tileState === 'exposed' ? 'bg-[#841A10]' : 'bg-[#0C472B]';
+    const tileState: 'standing' | 'leaning' | 'exposed' = !gameAttack
+      ? 'standing'
+      : isPartial
+      ? 'leaning'
+      : isExposed
+      ? 'exposed'
+      : 'standing';
+
+    const stateClass = !gameAttack
+      ? 'domino-tile-neutral'
+      : tileState === 'leaning'
+      ? 'domino-tile-leaning'
+      : tileState === 'exposed'
+      ? 'domino-tile-exposed'
+      : 'domino-tile-standing';
+
+    const dotClass =
+      !gameAttack
+        ? 'bg-[#182338]'
+        : tileState === 'leaning'
+        ? 'bg-[#7A4B00]'
+        : tileState === 'exposed'
+        ? 'bg-[#841A10]'
+        : 'bg-[#0C472B]';
     const pipCount = (idx % 6) + 1;
     const staggerDelayMs = shouldAnimate && picks.length === 0 ? idx * 35 : 0;
 
@@ -540,7 +493,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
           shouldAnimate ? 'domino-tile-animate' : 'domino-tile-static'
         } ${stateClass} ${
           isJustRecovered ? 'domino-tile-recovered' : ''
-        } rounded-[14px] overflow-hidden px-2.5 py-2 sm:p-2.5 sm:min-h-[172px] sm:w-full sm:max-w-[164px] sm:mx-auto flex sm:flex-col items-center sm:items-stretch justify-between gap-2`}
+        } rounded-[14px] overflow-hidden px-2.5 py-2 sm:p-2.5 sm:min-h-[164px] sm:w-full sm:max-w-[164px] sm:mx-auto flex sm:flex-col items-center sm:items-stretch justify-between gap-2`}
       >
         {/* Inset Pip Half */}
         <div className="flex sm:flex-col items-center justify-center sm:py-2 sm:px-2 sm:bg-black/5 sm:border-b-2 sm:border-black/15 border-r-2 sm:border-r-0 border-black/15 pr-2 shrink-0 relative">
@@ -557,15 +510,25 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
             {acct.name}
           </div>
           <div className="text-sm font-bold flex items-center sm:justify-center gap-1 leading-tight">
-            {tileState === 'exposed' ? (
+            {!gameAttack ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Not reached</span>
+              </>
+            ) : tileState === 'leaning' ? (
               <>
                 <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{isPartial ? 'PIN · Exposed' : 'Exposed'}</span>
+                <span>PIN is the last barrier</span>
+              </>
+            ) : tileState === 'exposed' ? (
+              <>
+                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Exposed</span>
               </>
             ) : (
               <>
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{wasPreviouslyExposed ? 'Standing' : 'Not reached'}</span>
+                <span>Not reached</span>
               </>
             )}
           </div>
@@ -603,7 +566,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                 Defend the chain
               </h2>
               <p className="text-sm sm:text-base text-[#BDD6DF] mt-1">
-                Ten accounts. Three moves. How far can you stop the fall?
+                Ten accounts. Three moves. How many can you keep standing?
               </p>
             </div>
           </div>
@@ -633,56 +596,59 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
         </div>
 
         {/* ============================================================
-            STATE 1: OPENING COMPOSITION
+            STATE 1: OPENING COMPOSITION (10 standing domino tiles + 4 triggers)
             ============================================================ */}
         {!gameAttack ? (
           <div
             data-game-board="true"
             data-game-state="opening"
-            className="domino-tabletop p-4 sm:p-6 lg:p-8"
+            className="domino-tabletop p-4 sm:p-6 space-y-5"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-              {/* Illustrated Architectural Domino Scene */}
-              <div
-                data-game-opening-scene="true"
-                className="lg:col-span-5 flex flex-col justify-center space-y-2"
-              >
+            <div
+              data-game-opening-scene="true"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-white/15 pb-3"
+            >
+              <div className="space-y-1">
                 <div className="text-sm font-bold uppercase tracking-wider text-[#9DF0C5]">
-                  Tabletop simulation · 10 Quick demo accounts
+                  Practice round · 10 accounts
                 </div>
-                <OpeningDominoIllustration />
                 <p className="text-sm sm:text-base text-[#D4E6ED] leading-snug">
-                  Pick one entry trigger on the right to start the cascade, then play up to three defence moves.
+                  Pick what goes wrong, then choose up to three fixes.
                 </p>
               </div>
-
-              {/* Four Integrated Attack Choices */}
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {GAME_ATTACKS.map((opt) => (
-                  <button
-                    key={opt.type}
-                    type="button"
-                    data-game-attack={opt.type}
-                    aria-pressed="false"
-                    onClick={() => handleChooseAttack(opt.type)}
-                    className="coach-btn min-h-[78px] p-4 rounded-2xl border border-white/20 bg-[#0E3140]/90 hover:bg-[#154559] hover:border-[#8CE2F7]/70 text-left flex items-start gap-3.5 cursor-pointer shadow-[0_4px_0_#041118,0_12px_24px_rgba(2,11,16,0.45)]"
-                  >
-                    <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border border-white/15 ${opt.accentClass}`}
-                    >
-                      <AttackSilhouette type={opt.type} className="w-6 h-6" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-arcade font-bold uppercase text-xl text-[#FAF5EB] leading-tight">
-                        {opt.label}
-                      </div>
-                      <p className="text-sm text-[#BDD6DF] leading-snug mt-0.5">
-                        {opt.summary}
-                      </p>
-                    </div>
-                  </button>
-                ))}
+              <div className="font-arcade font-bold uppercase text-xl text-[#FAF5EB] font-numeric">
+                0 of {totalAccounts} exposed
               </div>
+            </div>
+
+            {boardDominoRows}
+
+            {/* Four Integrated Attack Choices */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              {GAME_ATTACKS.map((opt) => (
+                <button
+                  key={opt.type}
+                  type="button"
+                  data-game-attack={opt.type}
+                  aria-pressed="false"
+                  onClick={() => handleChooseAttack(opt.type)}
+                  className="coach-btn min-h-[78px] p-3.5 rounded-2xl border border-white/20 bg-[#0E3140]/90 hover:bg-[#154559] hover:border-[#8CE2F7]/70 text-left flex items-start gap-3 cursor-pointer shadow-[0_4px_0_#041118,0_12px_24px_rgba(2,11,16,0.45)]"
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/15 ${opt.accentClass}`}
+                  >
+                    <AttackSilhouette type={opt.type} className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-arcade font-bold uppercase text-lg text-[#FAF5EB] leading-tight">
+                      {opt.label}
+                    </div>
+                    <p className="text-sm text-[#BDD6DF] leading-snug mt-0.5">
+                      {opt.summary}
+                    </p>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         ) : !isRoundComplete ? (
@@ -708,31 +674,45 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                     </span>
                   )}
 
-                  {latestPick ? (
-                    <div
-                      data-game-latest-result="true"
-                      className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
-                    >
-                      <span
-                        data-game-main-readout="true"
-                        className={`font-arcade font-extrabold text-3xl sm:text-4xl font-numeric ${
-                          latestPick.delta === 0 ? 'text-[#FFD48A]' : 'text-[#FAF5EB]'
-                        }`}
-                      >
-                        {latestPick.delta === 0
-                          ? `${latestPick.prevCount} → ${latestPick.newCount} · No change this turn`
-                          : currentPartialCount > 0
-                          ? `${latestPick.prevCount} → ${latestPick.newCount} exposed, ${currentPartialCount} of them with only a PIN left`
-                          : `${latestPick.prevCount} → ${latestPick.newCount} exposed`}
-                      </span>
-                      <span className="text-sm sm:text-base font-semibold text-[#D4E6ED]">
-                        {latestPick.bundleLabel}
-                        {latestPick.delta > 0
-                          ? ` (${latestPick.delta} fewer ${latestPick.delta === 1 ? 'account' : 'accounts'} exposed)`
-                          : ''}
-                      </span>
-                    </div>
-                  ) : (
+                  {latestPick ? (() => {
+                    const recoveredNames = latestPick.recoveredIds.map(
+                      (id) => accountNameById.get(id) ?? id
+                    );
+                    return (
+                      <div data-game-latest-result="true" className="space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span
+                            data-game-main-readout="true"
+                            className={`font-arcade font-extrabold text-3xl sm:text-4xl font-numeric ${
+                              currentExposed === 0
+                                ? 'text-[#9DF0C5]'
+                                : latestPick.delta === 0
+                                ? 'text-[#FFD48A]'
+                                : 'text-[#FAF5EB]'
+                            }`}
+                          >
+                            {currentExposed} of {totalAccounts} exposed
+                            {currentPartialCount > 0
+                              ? `, ${currentPartialCount} of them with only a PIN left`
+                              : ''}
+                          </span>
+                          <span className="text-sm sm:text-base font-semibold text-[#D4E6ED] font-numeric">
+                            {latestPick.bundleLabel} ({latestPick.prevCount} → {latestPick.newCount})
+                          </span>
+                        </div>
+                        <p
+                          data-game-move-outcome="true"
+                          className={`text-sm font-semibold ${
+                            recoveredNames.length > 0 ? 'text-[#9DF0C5]' : 'text-[#FFD48A]'
+                          }`}
+                        >
+                          {recoveredNames.length > 0
+                            ? `Left exposed list: ${recoveredNames.join(', ')}`
+                            : 'No change in this model'}
+                        </p>
+                      </div>
+                    );
+                  })() : (
                     <div
                       data-game-main-readout="true"
                       className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
@@ -744,7 +724,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                           : ''}
                       </span>
                       <span className="text-sm sm:text-base text-[#BDD6DF]">
-                        Play your first defence card below
+                        Choose up to three fixes below
                       </span>
                     </div>
                   )}
@@ -886,47 +866,88 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                   )}
 
                   <h3
-                    data-game-score="true"
-                    className="font-arcade font-extrabold uppercase text-4xl sm:text-5xl text-[#9DF0C5] leading-none font-numeric pt-1"
-                  >
-                    {score} fewer {score === 1 ? 'account' : 'accounts'} exposed
-                  </h3>
-
-                  <p
                     data-game-main-readout="true"
-                    className="text-base sm:text-lg font-semibold text-[#FAF5EB] font-numeric"
+                    className="font-arcade font-extrabold uppercase text-3xl sm:text-5xl text-[#9DF0C5] leading-none font-numeric pt-1"
                   >
-                    {currentExposed} of {totalAccounts} still exposed in this model
+                    {currentExposed} of {totalAccounts} exposed
                     {currentPartialCount > 0
                       ? `, ${currentPartialCount} of them with only a PIN left`
                       : ''}
+                  </h3>
+
+                  <p
+                    data-game-best-comparison="true"
+                    className="text-base sm:text-lg font-semibold text-[#FAF5EB] font-numeric"
+                  >
+                    Your moves leave {currentExposed} exposed. The best three moves in this model leave{' '}
+                    {bestMovesResult?.bestExposedCount ?? currentExposed}.
+                  </p>
+                  <p data-game-score="true" className="text-sm text-[#BDD6DF] font-numeric">
+                    {score} fewer {score === 1 ? 'account' : 'accounts'} exposed ({startingExposed} →{' '}
+                    {currentExposed})
                   </p>
                 </div>
 
-                {/* Single Primary Quiz CTA + Single Replay Button */}
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  {!isQuizOpen && quizQuestions.length >= 2 && (
+                {/* Actions: Show best moves, Try again, Try another attack, Quiz */}
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  {bestMovesResult && bestMovesResult.bestMoves.length > 0 && (
                     <button
                       type="button"
-                      data-game-start-quiz="true"
-                      onClick={() => setIsQuizOpen(true)}
-                      className="coach-btn min-h-[48px] flex items-center gap-2 px-5 py-2.5 text-base font-extrabold bg-[#22B573] hover:bg-[#1BA065] text-[#052315] cursor-pointer shadow-lg"
+                      data-game-show-best="true"
+                      onClick={() => setShowBestMoves((prev) => !prev)}
+                      className="coach-btn min-h-[44px] flex items-center gap-1.5 px-4 py-2 text-sm font-bold border border-[#8CE2F7]/50 bg-[#103B4C] hover:bg-[#174F66] text-[#E6F7FC] cursor-pointer"
                     >
-                      <HelpCircle className="w-5 h-5 shrink-0" />
-                      <span>Try the 2-question quiz</span>
+                      <span>{showBestMoves ? 'Hide best moves' : 'Show best moves'}</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={handleReplay}
                     data-game-replay="true"
-                    className="coach-btn min-h-[48px] flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border border-white/30 bg-white/10 hover:bg-white/20 text-[#FAF5EB] cursor-pointer"
+                    className="coach-btn min-h-[44px] flex items-center gap-1.5 px-4 py-2 text-sm font-bold border border-white/30 bg-white/10 hover:bg-white/20 text-[#FAF5EB] cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4 shrink-0" />
-                    <span>Replay</span>
+                    <span>Try again</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleTryAnotherAttack}
+                    data-game-another-attack="true"
+                    className="coach-btn min-h-[44px] flex items-center gap-1.5 px-4 py-2 text-sm font-bold border border-white/30 bg-white/10 hover:bg-white/20 text-[#FAF5EB] cursor-pointer"
+                  >
+                    <span>Try another attack</span>
+                  </button>
+                  {!isQuizOpen && quizQuestions.length >= 2 && (
+                    <button
+                      type="button"
+                      data-game-start-quiz="true"
+                      onClick={() => setIsQuizOpen(true)}
+                      className="coach-btn min-h-[44px] flex items-center gap-2 px-4 py-2 text-sm font-extrabold bg-[#22B573] hover:bg-[#1BA065] text-[#052315] cursor-pointer shadow-lg"
+                    >
+                      <HelpCircle className="w-4 h-4 shrink-0" />
+                      <span>Try the 2-question quiz</span>
+                    </button>
+                  )}
                 </div>
               </div>
+
+              {showBestMoves && bestMovesResult && (
+                <div
+                  data-game-best-moves-panel="true"
+                  className="rounded-2xl border border-[#8CE2F7]/40 bg-[#0A2531] p-4 space-y-2 text-[#FAF5EB]"
+                >
+                  <div className="text-sm font-bold text-[#8CE2F7]">
+                    Best moves in this model (leaving {bestMovesResult.bestExposedCount} exposed):
+                  </div>
+                  <ol className="list-decimal pl-5 space-y-1 text-sm">
+                    {bestMovesResult.bestMoves.map((m) => (
+                      <li key={m.id} className="font-semibold">
+                        {m.label}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
 
               {/* Optional Interactive 2-Question Quiz (when launched) */}
               {isQuizOpen && quizQuestions.length >= 2 && (
@@ -1059,26 +1080,36 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
                 </div>
 
                 <ol className="space-y-2.5">
-                  {picks.map((p) => (
-                    <li
-                      key={p.bundleId}
-                      data-game-history-item={p.bundleId}
-                      className="rounded-xl border border-white/15 bg-white/8 p-3 space-y-1"
-                    >
-                      <div className="font-bold text-sm sm:text-base text-[#FAF5EB]">
-                        <span className="font-numeric">{p.turn}.</span> {p.bundleLabel}
-                      </div>
-                      <div
-                        className={`text-sm font-bold font-numeric ${
-                          p.delta === 0 ? 'text-[#FFD48A]' : 'text-[#9DF0C5]'
-                        }`}
+                  {picks.map((p) => {
+                    const recoveredNames = p.recoveredIds.map(
+                      (id) => accountNameById.get(id) ?? id
+                    );
+                    return (
+                      <li
+                        key={p.bundleId}
+                        data-game-history-item={p.bundleId}
+                        className="rounded-xl border border-white/15 bg-white/8 p-3 space-y-1"
                       >
-                        {p.delta === 0
-                          ? `${p.prevCount} → ${p.newCount} · No change this turn`
-                          : `${p.prevCount} → ${p.newCount} exposed (${p.delta} fewer)`}
-                      </div>
-                    </li>
-                  ))}
+                        <div className="font-bold text-sm sm:text-base text-[#FAF5EB]">
+                          <span className="font-numeric">{p.turn}.</span> {p.bundleLabel}
+                        </div>
+                        <div
+                          className={`text-sm font-bold font-numeric ${
+                            p.delta === 0 ? 'text-[#FFD48A]' : 'text-[#9DF0C5]'
+                          }`}
+                        >
+                          {p.delta === 0
+                            ? `${p.prevCount} → ${p.newCount} · No change in this model`
+                            : `${p.prevCount} → ${p.newCount} exposed (${p.delta} fewer)`}
+                        </div>
+                        {recoveredNames.length > 0 && (
+                          <p className="text-sm text-[#D4E6ED]">
+                            Left exposed list: {recoveredNames.join(', ')}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
 
