@@ -29,8 +29,7 @@ app.set('trust proxy', 1);
 const PORT = envConfig.port || 3001;
 const GEMINI_API_KEY = isOffline ? null : envConfig.apiKey || null;
 const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
-const HIBP_API_KEY = isOffline ? null : envConfig.hibpApiKey || null;
-const HIBP_API_BASE_URL = envConfig.hibpApiBaseUrl || 'https://haveibeenpwned.com';
+const XPOSEDORNOT_API_BASE_URL = envConfig.xposedOrNotApiBaseUrl || 'https://api.xposedornot.com';
 
 // 1. Request body limit: max 10 KB
 app.use(express.json({ limit: '10kb' }));
@@ -96,11 +95,7 @@ app.use(['/api/draft-app', '/api/explain'], (req, res, next) => {
 
 // Helper: Safely redacts API keys from text or URL for logging
 function redactKey(str) {
-  let out = scrubApiKey(str, GEMINI_API_KEY || '');
-  if (HIBP_API_KEY && HIBP_API_KEY.length > 0) {
-    out = out.split(HIBP_API_KEY).join('[REDACTED]');
-  }
-  return out;
+  return scrubApiKey(str, GEMINI_API_KEY || '');
 }
 
 // ----------------------------------------------------
@@ -110,7 +105,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     aiConfigured: Boolean(GEMINI_API_KEY && GEMINI_MODEL),
-    breachConfigured: Boolean(HIBP_API_KEY),
+    breachConfigured: !isOffline,
     model: GEMINI_MODEL,
     offline: isOffline,
   });
@@ -118,134 +113,190 @@ app.get('/api/health', (req, res) => {
 
 // ----------------------------------------------------
 // POST /api/breach-check
-// Separate rate limits: 5 per 10 minutes per IP, 60 per hour overall.
-// Never logs request body, address, key, or raw HIBP response.
+// Separate rate limits: 5 per 10 minutes per IP, 20 per hour and 80 per day overall.
+// Never logs request body, address, or raw XposedOrNot response.
 // ----------------------------------------------------
-const breachIpRateMap = new Map();
-const breachGlobalTimestamps = [];
 const BREACH_IP_WINDOW_MS = 10 * 60 * 1000;
 const BREACH_IP_MAX = 5;
-const BREACH_GLOBAL_WINDOW_MS = 60 * 60 * 1000;
-const BREACH_GLOBAL_MAX = 60;
+const BREACH_GLOBAL_HOUR_WINDOW_MS = 60 * 60 * 1000;
+const BREACH_GLOBAL_HOUR_MAX = 20;
+const BREACH_GLOBAL_DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const BREACH_GLOBAL_DAY_MAX = 80;
 const EMAIL_ADDRESS_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
 
-app.use('/api/breach-check', (req, res, next) => {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed: use POST' });
-  }
+export function createBreachRouter({
+  offline = false,
+  xposedOrNotBaseUrl = 'https://api.xposedornot.com',
+  now: getNow = () => Date.now(),
+} = {}) {
+  const router = express.Router();
+  const breachIpRateMap = new Map();
+  const breachGlobalHourTimestamps = [];
+  const breachGlobalDayTimestamps = [];
 
-  const now = Date.now();
-  while (breachGlobalTimestamps.length > 0 && now - breachGlobalTimestamps[0] >= BREACH_GLOBAL_WINDOW_MS) {
-    breachGlobalTimestamps.shift();
-  }
-  if (breachGlobalTimestamps.length >= BREACH_GLOBAL_MAX) {
-    return res.status(429).json({
-      error: 'Too many checks right now, try again in a minute',
-    });
-  }
-
-  const ip = req.ip || req.socket.remoteAddress || 'unknown';
-  const ipEntry = breachIpRateMap.get(ip) || { timestamps: [] };
-  ipEntry.timestamps = ipEntry.timestamps.filter((t) => now - t < BREACH_IP_WINDOW_MS);
-  if (ipEntry.timestamps.length >= BREACH_IP_MAX) {
-    return res.status(429).json({
-      error: 'Too many checks right now, try again in 10 minutes',
-    });
-  }
-
-  ipEntry.timestamps.push(now);
-  breachIpRateMap.set(ip, ipEntry);
-  breachGlobalTimestamps.push(now);
-  next();
-});
-
-app.post('/api/breach-check', async (req, res) => {
-  if (isOffline || !HIBP_API_KEY) {
-    return res.status(503).json({
-      error: 'Breach check is not available in this version.',
-    });
-  }
-
-  const body = req.body;
-  if (!body || typeof body !== 'object' || body.confirmOwn !== true) {
-    return res.status(400).json({
-      error: 'Please confirm that this is your own address.',
-    });
-  }
-
-  const candidate = typeof body.email === 'string' ? body.email.trim() : '';
-  if (!candidate || candidate.length > 254 || !EMAIL_ADDRESS_RE.test(candidate)) {
-    return res.status(400).json({
-      error: 'Please enter a valid address (254 characters or fewer).',
-    });
-  }
-
-  const endpoint = `${HIBP_API_BASE_URL}/api/v3/breachedaccount/${encodeURIComponent(candidate)}?truncateResponse=false`;
-  try {
-    const response = await fetch(endpoint, {
-      method: 'GET',
-      headers: {
-        'hibp-api-key': HIBP_API_KEY,
-        'user-agent': 'Domino-teaching-tool',
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (response.status === 404) {
-      return res.json({ found: false, count: 0, breaches: [] });
+  router.use((req, res, next) => {
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method not allowed: use POST' });
     }
-    if (response.status === 401 || response.status === 403) {
-      console.warn(`[HIBP UNAVAILABLE ${response.status}]`);
-      return res.status(502).json({
-        error: 'Breach check service is temporarily unavailable.',
-      });
+
+    const now = getNow();
+    while (
+      breachGlobalHourTimestamps.length > 0 &&
+      now - breachGlobalHourTimestamps[0] >= BREACH_GLOBAL_HOUR_WINDOW_MS
+    ) {
+      breachGlobalHourTimestamps.shift();
     }
-    if (response.status === 429) {
+    while (
+      breachGlobalDayTimestamps.length > 0 &&
+      now - breachGlobalDayTimestamps[0] >= BREACH_GLOBAL_DAY_WINDOW_MS
+    ) {
+      breachGlobalDayTimestamps.shift();
+    }
+
+    if (
+      breachGlobalHourTimestamps.length >= BREACH_GLOBAL_HOUR_MAX ||
+      breachGlobalDayTimestamps.length >= BREACH_GLOBAL_DAY_MAX
+    ) {
       return res.status(429).json({
-        error: 'Too many checks right now, try again in a minute',
+        error: 'Too many checks right now. Please try again later.',
       });
     }
-    if (response.status === 400) {
+
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const ipEntry = breachIpRateMap.get(ip) || { timestamps: [] };
+    ipEntry.timestamps = ipEntry.timestamps.filter((t) => now - t < BREACH_IP_WINDOW_MS);
+    if (ipEntry.timestamps.length >= BREACH_IP_MAX) {
+      return res.status(429).json({
+        error: 'Too many checks right now. Please try again later.',
+      });
+    }
+
+    ipEntry.timestamps.push(now);
+    breachIpRateMap.set(ip, ipEntry);
+    breachGlobalHourTimestamps.push(now);
+    breachGlobalDayTimestamps.push(now);
+    next();
+  });
+
+  router.post('/', async (req, res) => {
+    if (offline) {
+      return res.status(503).json({
+        error: 'Breach check is not available in offline mode.',
+      });
+    }
+
+    const body = req.body;
+    if (!body || typeof body !== 'object' || body.confirmOwn !== true) {
       return res.status(400).json({
-        error: 'Please enter a valid address.',
+        error: 'Please confirm that this is your own address.',
       });
     }
-    if (!response.ok) {
-      console.warn(`[HIBP NON-200 ${response.status}]`);
+
+    const candidate = typeof body.email === 'string' ? body.email.trim() : '';
+    if (!candidate || candidate.length > 254 || !EMAIL_ADDRESS_RE.test(candidate)) {
+      return res.status(400).json({
+        error: 'Please enter a valid address (254 characters or fewer).',
+      });
+    }
+
+    const endpoint = `${xposedOrNotBaseUrl}/v1/breach-analytics?email=${encodeURIComponent(candidate)}`;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Domino-teaching-tool',
+        },
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (response.status === 404) {
+        return res.json({
+          found: false,
+          breachCount: 0,
+          breaches: [],
+          pasteCount: 0,
+          riskScore: null,
+          riskLabel: null,
+        });
+      }
+      if (response.status === 429) {
+        return res.status(429).json({
+          error: 'Too many checks right now. Please try again later.',
+        });
+      }
+      if (response.status === 400) {
+        return res.status(400).json({
+          error: 'Please enter a valid address.',
+        });
+      }
+      if (!response.ok) {
+        console.warn(`[XPOSEDORNOT NON-200 ${response.status}]`);
+        return res.status(502).json({
+          error: 'Breach check service is temporarily unavailable.',
+        });
+      }
+
+      const rawData = await response.json();
+      const rawBreaches = Array.isArray(rawData?.ExposedBreaches?.breaches_details)
+        ? rawData.ExposedBreaches.breaches_details
+        : [];
+      const sorted = [...rawBreaches].sort((a, b) =>
+        String(b?.xposed_date || '').localeCompare(String(a?.xposed_date || ''))
+      );
+      const breaches = sorted.map((b) => ({
+        company: String(b?.breach || b?.domain || 'Unknown service'),
+        date: String(b?.xposed_date || 'Unknown'),
+        dataExposed:
+          typeof b?.xposed_data === 'string'
+            ? b.xposed_data
+                .split(';')
+                .map((item) => item.trim())
+                .filter(Boolean)
+            : [],
+      }));
+
+      const pasteRaw = Number(rawData?.PastesSummary?.cnt ?? 0);
+      const pasteCount = Number.isFinite(pasteRaw) && pasteRaw >= 0 ? pasteRaw : 0;
+
+      const riskEntry = Array.isArray(rawData?.BreachMetrics?.risk)
+        ? rawData.BreachMetrics.risk[0]
+        : null;
+      const riskScore =
+        riskEntry && typeof riskEntry.risk_score === 'number' && Number.isFinite(riskEntry.risk_score)
+          ? riskEntry.risk_score
+          : null;
+      const riskLabel =
+        riskEntry && typeof riskEntry.risk_label === 'string' && riskEntry.risk_label.trim()
+          ? riskEntry.risk_label.trim()
+          : null;
+
+      return res.json({
+        found: rawBreaches.length > 0 || pasteCount > 0,
+        breachCount: rawBreaches.length,
+        breaches,
+        pasteCount,
+        riskScore,
+        riskLabel,
+      });
+    } catch {
+      console.warn('[XPOSEDORNOT BREACH-CHECK ERROR]');
       return res.status(502).json({
         error: 'Breach check service is temporarily unavailable.',
       });
     }
+  });
 
-    const rawList = await response.json();
-    const list = Array.isArray(rawList) ? rawList : [];
-    const nonSensitive = list.filter((b) => b && b.IsSensitive !== true);
-    const sorted = [...nonSensitive].sort((a, b) =>
-      String(b?.BreachDate || '').localeCompare(String(a?.BreachDate || ''))
-    );
-    const breaches = sorted.slice(0, 5).map((b) => {
-      const parsedYear = Number.parseInt(String(b?.BreachDate || '').slice(0, 4), 10);
-      return {
-        title: String(b?.Title || b?.Name || 'Unknown breach'),
-        year: Number.isFinite(parsedYear) ? parsedYear : null,
-        dataClasses: Array.isArray(b?.DataClasses)
-          ? b.DataClasses.slice(0, 6).map((c) => String(c))
-          : [],
-      };
-    });
+  return router;
+}
 
-    return res.json({
-      found: nonSensitive.length > 0,
-      count: nonSensitive.length,
-      breaches,
-    });
-  } catch {
-    console.warn('[HIBP BREACH-CHECK ERROR]');
-    return res.status(502).json({
-      error: 'Breach check service is temporarily unavailable.',
-    });
-  }
-});
+app.use(
+  '/api/breach-check',
+  createBreachRouter({
+    offline: isOffline,
+    xposedOrNotBaseUrl: XPOSEDORNOT_API_BASE_URL,
+  })
+);
 
 // ----------------------------------------------------
 // GET /api/selftest
@@ -559,26 +610,31 @@ app.use((err, req, res, _next) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Domino Proxy listening on http://localhost:${PORT}`);
-  if (isOffline) {
-    console.log('Domino running in OFFLINE mode (AI disabled)');
-  } else {
-    console.log(`Model configured from .env: ${GEMINI_MODEL}`);
-  }
+const isMainModule =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === __filename;
 
-  if (process.argv.includes('--open') || process.env.DOMINO_OPEN === 'true') {
-    const url = `http://localhost:${PORT}`;
-    const startCmd =
-      process.platform === 'win32'
-        ? `start "" "${url}"`
-        : process.platform === 'darwin'
-        ? `open "${url}"`
-        : `xdg-open "${url}"`;
-    import('child_process').then(({ exec }) => {
-      exec(startCmd, (err) => {
-        if (err) console.warn('[DEMO BROWSER OPEN ERROR]', err.message);
+if (isMainModule) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Domino Proxy listening on http://localhost:${PORT}`);
+    if (isOffline) {
+      console.log('Domino running in OFFLINE mode (AI disabled)');
+    } else {
+      console.log(`Model configured from .env: ${GEMINI_MODEL}`);
+    }
+
+    if (process.argv.includes('--open') || process.env.DOMINO_OPEN === 'true') {
+      const url = `http://localhost:${PORT}`;
+      const startCmd =
+        process.platform === 'win32'
+          ? `start "" "${url}"`
+          : process.platform === 'darwin'
+          ? `open "${url}"`
+          : `xdg-open "${url}"`;
+      import('child_process').then(({ exec }) => {
+        exec(startCmd, (err) => {
+          if (err) console.warn('[DEMO BROWSER OPEN ERROR]', err.message);
+        });
       });
-    });
-  }
-});
+    }
+  });
+}

@@ -40,12 +40,12 @@ AI mode is optional. Built-in templates work offline without a key.
    ```
    `check:ai` sends the key only in the `x-goog-api-key` header (never in the URL), lists available `generateContent` models, runs one tiny `generateContent` check, and prints a plain-English diagnosis without ever printing the key.
 
-## Optional breach check (Have I Been Pwned API v3)
+## Optional email breach check (XposedOrNot)
 
-Breach check is optional: the email you type is sent to Have I Been Pwned through this server and is not stored.
+The email you type is sent to XposedOrNot through this server. This server does not store it.
 
-- Leave `HIBP_API_KEY=` empty in `.env` (and run `npm run demo:offline` for offline demos) to hide the button completely.
-- Set `HIBP_API_KEY=` in `.env` or server environment variables only if you want to enable the optional `Check my own email` modal on the `Breached email` attack. Never log or commit the key or typed addresses.
+- Run `npm run demo:offline` for offline demos; offline mode hides the email breach check and sends zero external requests.
+- When running online with the local server (`node server/index.js`), selecting `Breached email` or clicking `Check my own email` lets you check an address via XposedOrNot without an API key (rate-limited to 5 per 10 minutes per IP, 20 per hour, and 80 per day). Never log or commit typed addresses.
 
 ## Translation review (`hi` and `mr`)
 

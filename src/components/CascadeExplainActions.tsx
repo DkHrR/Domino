@@ -22,6 +22,7 @@ import {
   Globe,
   SlidersHorizontal,
   KeyRound,
+  MailWarning,
 } from 'lucide-react';
 import type { TranslationReviewStatus } from './CascadeHeader';
 import { PersonalResultPanel } from './PersonalResultPanel';
@@ -82,8 +83,8 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
   enabledProtections,
   onSetProtections,
   onOpenPersonalCard,
-  breachConfigured: _breachConfigured = false,
-  onOpenBreachCheck: _onOpenBreachCheck,
+  breachConfigured = false,
+  onOpenBreachCheck,
   onlineMode = false,
   onOpenPasswordCheck,
   resetKey,
@@ -235,6 +236,18 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
           <Download className="w-4 h-4 text-white shrink-0" />
           <span>Save share image</span>
         </button>
+
+        {breachConfigured && attack?.type === 'email_hacked' && onOpenBreachCheck && (
+          <button
+            type="button"
+            data-breach-trigger="true"
+            onClick={onOpenBreachCheck}
+            className="coach-btn flex items-center gap-1.5 px-2.5 py-1 bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#A5B4FC] text-[#3730A3] text-sm font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <MailWarning className="w-4 h-4 shrink-0" />
+            <span>Check my own email</span>
+          </button>
+        )}
 
         {onlineMode && attack?.type === 'password_leaked' && onOpenPasswordCheck && (
           <button

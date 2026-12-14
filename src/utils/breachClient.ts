@@ -1,27 +1,25 @@
 export const BREACH_CHECK_PRIVACY_SENTENCE =
-  'Breach check is optional: the email you type is sent to Have I Been Pwned through this server and is not stored.';
-
-export const BREACH_OWNERSHIP_STATEMENT =
-  "By selecting 'Check my email', I confirm this is my address and agree to send it to Have I Been Pwned through Domino.";
+  'The email you type is sent to XposedOrNot through this server. This server does not store it.';
 
 export const BREACH_NOT_FOUND_SENTENCE =
-  'No known breach found for this address. This does not mean your accounts are safe.';
+  'No known breach found. This does not mean your accounts are safe.';
 
-export const HIBP_OFFICIAL_HOME_URL = 'https://haveibeenpwned.com/';
-export const HIBP_INTEGRATION_TEST_EMAIL = 'account-exists@hibp-integration-tests.com';
+export const XPOSEDORNOT_OFFICIAL_HOME_URL = 'https://xposedornot.com/';
 
 export interface BreachSummaryItem {
-  title: string;
-  year: number | null;
-  breachDate?: string | null;
-  dataClasses: string[];
+  company: string;
+  date: string;
+  dataExposed: string[];
 }
 
 export interface BreachCheckSuccess {
   ok: true;
   found: boolean;
-  count: number;
+  breachCount: number;
   breaches: BreachSummaryItem[];
+  pasteCount: number;
+  riskScore: number | null;
+  riskLabel: string | null;
 }
 
 export interface BreachCheckFailure {
@@ -48,7 +46,7 @@ export function isPlausibleEmail(raw: string): boolean {
 /**
  * Checks /api/health to see whether the app is running online, whether the local
  * backend is reachable, whether --offline mode is active, and whether
- * the optional HIBP email breach check is configured on the server.
+ * the optional XposedOrNot email breach check is enabled on the server.
  */
 export async function fetchHealthCapabilities(): Promise<HealthCapabilities> {
   const navOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
@@ -135,8 +133,17 @@ export async function checkEmailBreach(
     return {
       ok: true,
       found: Boolean(payload?.found),
-      count: Number(payload?.count || 0),
+      breachCount: Number(payload?.breachCount || 0),
       breaches: Array.isArray(payload?.breaches) ? payload.breaches : [],
+      pasteCount: Number(payload?.pasteCount || 0),
+      riskScore:
+        typeof payload?.riskScore === 'number' && Number.isFinite(payload.riskScore)
+          ? payload.riskScore
+          : null,
+      riskLabel:
+        typeof payload?.riskLabel === 'string' && payload.riskLabel.trim()
+          ? payload.riskLabel.trim()
+          : null,
     };
   } catch {
     return {

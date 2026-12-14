@@ -211,11 +211,11 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Navigation, AI toggle, Game, Share & Emergency */}
-        <div className="flex items-center gap-1 sm:gap-2 flex-wrap lg:flex-nowrap shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 flex-wrap lg:flex-nowrap shrink-0">
           <div className="flex rounded-xl border border-[#E6DFD5] p-0.5 bg-[#FAF7F2] text-sm">
             <button
               onClick={() => onViewChange('picker')}
-              className={`px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2 xl:px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                 activeView === 'picker'
                   ? 'bg-[#0F6E8C] text-white font-bold shadow-sm'
                   : 'text-[#1B2540] hover:bg-white font-semibold'
@@ -228,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               onClick={() => onViewChange('simulation')}
-              className={`px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              className={`px-2 xl:px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeView === 'simulation'
                   ? 'bg-[#0F6E8C] text-white font-bold shadow-sm'
                   : 'text-[#1B2540] hover:bg-white font-semibold'
@@ -250,7 +250,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title="Play Defend the chain offline game"
           >
-            <Gamepad2 className="hidden sm:inline w-3.5 h-3.5 shrink-0" />
+            <Gamepad2 className="hidden 2xl:inline w-3.5 h-3.5 shrink-0" />
             <span>Defend the chain</span>
           </button>
 
@@ -258,7 +258,8 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             data-nav-passwords="true"
             onClick={() => onViewChange('passwords')}
-            className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm border transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            aria-label="My passwords"
+            className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
               activeView === 'passwords'
                 ? 'bg-[#0F6E8C] text-white border-[#0F6E8C] shadow-sm font-bold'
                 : 'bg-white text-[#1B2540] border-[#E6DFD5] hover:border-[#0F6E8C] font-semibold'
@@ -271,6 +272,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onToggleAiMode}
+            aria-label={`AI: ${aiMode ? 'On' : 'Off'}`}
             className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm font-semibold border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
               aiMode
                 ? 'bg-[#0F6E8C] text-white border-[#0F6E8C]'
@@ -278,8 +280,8 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title="Toggle optional Gemini AI mode"
           >
-            <Sparkles className="hidden sm:inline w-3.5 h-3.5" />
-            <span>AI: {aiMode ? 'On' : 'Off'}</span>
+            <Sparkles className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
+            <span className="hidden sm:inline">AI: {aiMode ? 'On' : 'Off'}</span>
           </button>
 
           {onDownloadShareCard && (
@@ -288,18 +290,19 @@ export const Header: React.FC<HeaderProps> = ({
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6DFD5] bg-white hover:border-[#0F6E8C] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               title="Download 1080x1080 model summary image"
             >
-              <Download className="w-3.5 h-3.5 text-[#0F6E8C]" />
+              <Download className="hidden 2xl:inline w-3.5 h-3.5 text-[#0F6E8C]" />
               <span>Save image</span>
             </button>
           )}
 
           <button
             onClick={onOpenEmergency}
+            aria-label="Emergency card"
             className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl border border-[#E6DFD5] bg-white hover:border-[#0F6E8C] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
             title="Open printable emergency action checklist"
           >
-            <Printer className="hidden sm:inline w-3.5 h-3.5" />
-            <span>Emergency card</span>
+            <Printer className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
+            <span className="hidden sm:inline">Emergency card</span>
           </button>
         </div>
       </div>

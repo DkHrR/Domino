@@ -93,9 +93,8 @@ export function loadEnvConfig(rootDir = PROJECT_ROOT) {
   const apiKey = parsed.GEMINI_API_KEY ?? cleanEnvValue(process.env.GEMINI_API_KEY ?? '');
   const model = parsed.GEMINI_MODEL || cleanEnvValue(process.env.GEMINI_MODEL ?? '') || 'gemini-2.5-flash';
   const port = cleanEnvValue(process.env.PORT ?? '') || parsed.PORT || '3001';
-  const hibpApiKey = cleanEnvValue(process.env.HIBP_API_KEY ?? '') || (parsed.HIBP_API_KEY ?? '');
-  const hibpApiBaseUrl = (
-    cleanEnvValue(process.env.HIBP_API_BASE_URL ?? '') || 'https://haveibeenpwned.com'
+  const xposedOrNotApiBaseUrl = (
+    cleanEnvValue(process.env.XPOSEDORNOT_API_BASE_URL ?? '') || 'https://api.xposedornot.com'
   ).replace(/\/+$/, '');
   const warning = getKeyWarning(apiKey);
 
@@ -105,8 +104,7 @@ export function loadEnvConfig(rootDir = PROJECT_ROOT) {
     apiKey,
     model,
     port,
-    hibpApiKey,
-    hibpApiBaseUrl,
+    xposedOrNotApiBaseUrl,
     warning,
   };
 }

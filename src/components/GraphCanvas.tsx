@@ -631,15 +631,19 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       return { left: r.left, right: r.right };
     });
     const flags = computeCardOverflowFlags(cards, wr.left + padL, wr.right - padR);
+    const atScrollStart = el.scrollLeft <= 1;
+    const atScrollEnd = el.scrollWidth > el.clientWidth && el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+    const canScrollLeft = flags.canScrollLeft && !atScrollStart;
+    const canScrollRight = flags.canScrollRight && !atScrollEnd;
     setScrollState((prev) =>
       prev.hasOverflow === flags.showHint &&
-      prev.canScrollLeft === flags.canScrollLeft &&
-      prev.canScrollRight === flags.canScrollRight
+      prev.canScrollLeft === canScrollLeft &&
+      prev.canScrollRight === canScrollRight
         ? prev
         : {
             hasOverflow: flags.showHint,
-            canScrollLeft: flags.canScrollLeft,
-            canScrollRight: flags.canScrollRight,
+            canScrollLeft,
+            canScrollRight,
           }
     );
   };
@@ -727,6 +731,19 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           role="region"
           aria-label="How it spreads graph"
           onScroll={updateScrollState}
+          onKeyDown={(e) => {
+            const el = scrollWrapperRef.current;
+            if (!el) return;
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              el.scrollLeft = Math.min(el.scrollWidth - el.clientWidth, el.scrollLeft + 48);
+              updateScrollState();
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              el.scrollLeft = Math.max(0, el.scrollLeft - 48);
+              updateScrollState();
+            }
+          }}
           className="w-full overflow-x-auto overflow-y-hidden px-2 py-2 sm:px-2 sm:py-2 min-h-[280px] bg-[#FAF7F2]/40 focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]/40"
         >
         <svg

@@ -12,8 +12,7 @@ export function loadEnvConfig(rootDir?: string): {
   apiKey: string;
   model: string;
   port: string;
-  hibpApiKey: string;
-  hibpApiBaseUrl: string;
+  xposedOrNotApiBaseUrl: string;
   warning: string | null;
 };
 

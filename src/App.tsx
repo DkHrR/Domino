@@ -67,6 +67,7 @@ export const App: React.FC = () => {
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
+  const [breachConfigured, setBreachConfigured] = useState(false);
   const [browserOnline, setBrowserOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -77,6 +78,7 @@ export const App: React.FC = () => {
       if (active) {
         setServerOnline(caps.online);
         setServerOffline(caps.serverOffline);
+        setBreachConfigured(caps.breachConfigured);
       }
     });
     const onOnline = () => setBrowserOnline(true);
@@ -223,7 +225,7 @@ export const App: React.FC = () => {
     } else if (newConfig.type === 'email_hacked') {
       setIsEmergencyOpen(false);
       setIsStolenModalOpen(false);
-      setIsBreachModalOpen(true);
+      setIsBreachModalOpen(!isOfflineDemo);
     } else {
       setIsStolenModalOpen(false);
       setIsBreachModalOpen(false);
@@ -511,6 +513,8 @@ export const App: React.FC = () => {
                       enabledProtections={enabledProtections}
                       onSetProtections={handleSetProtections}
                       onOpenPersonalCard={handleOpenPersonalCard}
+                      breachConfigured={breachConfigured && onlineMode}
+                      onOpenBreachCheck={() => setIsBreachModalOpen(true)}
                       onlineMode={onlineMode}
                       onOpenPasswordCheck={() => setIsPasswordModalOpen(true)}
                       resetKey={JSON.stringify({
@@ -733,6 +737,7 @@ export const App: React.FC = () => {
       <BreachCheckModal
         isOpen={isBreachModalOpen}
         onClose={() => setIsBreachModalOpen(false)}
+        isOfflineMode={isOfflineDemo}
         returnFocusSelector='[data-attack-button="email_hacked"]'
       />
 
