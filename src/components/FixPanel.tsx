@@ -37,6 +37,7 @@ import {
   Sparkles,
   Sliders,
   Lock,
+  ListChecks,
 } from 'lucide-react';
 
 interface FixPanelProps {
@@ -187,6 +188,15 @@ export const FixPanel: React.FC<FixPanelProps> = ({
       {/* Neutral-state 3 numbered steps */}
       {attack === null && (
         <div className="coach-card p-4 space-y-2.5">
+          <div className="space-y-0.5">
+            <h3 className="font-display font-bold text-base text-[#1B2540] flex items-center gap-2">
+              <ListChecks className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+              <span>What happens next</span>
+            </h3>
+            <p className="text-sm text-[#4B5568]">
+              Follow these three steps to test and shrink your risk.
+            </p>
+          </div>
           <ol className="space-y-2 text-sm text-[#1B2540]">
             {[
               'Pick what goes wrong',

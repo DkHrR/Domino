@@ -4,7 +4,9 @@ import { CascadeResult } from '../types/engine';
 import { AttackConfig, ServiceGraphData, ServiceNode } from '../types/graph';
 import { formatWhyFell, formatMechanism, formatPartialPinExplanation } from '../utils/formatters';
 import { getActiveResetMechanisms } from '../engine/cascade';
-import { Info, ShieldAlert, Lock, ShieldCheck } from 'lucide-react';
+import { Info, ShieldAlert, Lock, ShieldCheck, Network } from 'lucide-react';
+import { getAttackAccent } from '../utils/attackTheme';
+import { DominoMotif } from './DominoMotif';
 
 interface GraphCanvasProps {
   graph: ServiceGraphData;
@@ -224,6 +226,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
   const fallenSet = useMemo(() => new Set(cascade.fallen), [cascade.fallen]);
   const partialSet = useMemo(() => new Set(cascade.partial), [cascade.partial]);
+  const attackAccent = getAttackAccent(attack?.type);
 
   const layout = useMemo(() => {
     const names = graph.nodes.map((n) => n.name);
@@ -661,26 +664,47 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       {/* Header & Legend with Icons + Text Labels */}
       <div className="px-4 py-1.5 border-b border-[#E6DFD5] bg-[#FAF7F2]/70 space-y-0.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="font-display font-bold text-base text-[#1B2540]">
-              How it spreads
-            </h2>
-            <span className="text-sm text-[#4B5568]">
-              · How accounts connect
-            </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <DominoMotif
+                accentColor={attack ? attackAccent.cssAccent : 'var(--primary)'}
+                className="w-4 h-4 shrink-0"
+              />
+              <Network className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+              <h2 className="font-display font-bold text-base text-[#1B2540]">
+                How it spreads
+              </h2>
+              <span className="text-sm text-[#4B5568]">
+                · How accounts connect
+              </span>
+            </div>
+            {!attack && (
+              <p className="text-sm text-[#4B5568]">
+                Arrows show how one account can reset another.
+              </p>
+            )}
           </div>
 
-          {/* Status Legend (Always icon + text label) */}
+          {/* Status Legend (Always icon + text label + plain tooltip) */}
           <div className="flex items-center gap-2 text-sm font-semibold flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF0EE] border border-[#F2B5AE] text-[#9E2118]">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF0EE] border border-[#F2B5AE] text-[#9E2118]"
+              title="Could be entered in this model using the recovery path shown."
+            >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>Exposed</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF6E6] border border-[#EDC678] text-[#7A4B00]">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF6E6] border border-[#EDC678] text-[#7A4B00]"
+              title="A second PIN or app lock still stands in the way in this model."
+            >
               <Lock className="w-3.5 h-3.5" />
               <span>PIN is the last barrier</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF7F0] border border-[#9CD9BA] text-[#14633E]">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF7F0] border border-[#9CD9BA] text-[#14633E]"
+              title="No open path reached this account in this model."
+            >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Not reached</span>
             </span>
@@ -717,7 +741,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1B2540" floodOpacity="0.07" />
             </filter>
             <marker
-              id="arrow-coral"
+              id="arrow-attack"
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -725,7 +749,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D94E41" />
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={attackAccent.accent} />
             </marker>
             <marker
               id="arrow-neutral"
@@ -771,9 +795,9 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
                 <path
                   d={link.d}
                   fill="none"
-                  stroke={!attack ? '#CBD5E1' : link.isBreached ? '#D94E41' : '#CBD5E1'}
+                  stroke={!attack ? '#CBD5E1' : link.isBreached ? attackAccent.accent : '#CBD5E1'}
                   strokeWidth={!attack ? 1.2 : link.isBreached ? 2.5 : 1.5}
-                  markerEnd={!attack ? 'url(#arrow-faint)' : link.isBreached ? 'url(#arrow-coral)' : 'url(#arrow-neutral)'}
+                  markerEnd={!attack ? 'url(#arrow-faint)' : link.isBreached ? 'url(#arrow-attack)' : 'url(#arrow-neutral)'}
                   className={`graph-link ${link.isBreached ? 'graph-link-breached' : ''}`}
                   opacity={!attack ? 0.35 : link.isBreached ? 0.95 : 0.75}
                 />
@@ -809,13 +833,13 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               let iconColor = !attack ? '#5E687B' : '#115836';
 
               if (status === 'source') {
-                borderColor = '#C93B2E';
-                cardFill = '#FFF6F5';
-                chipBg = '#FDE8E5';
-                chipText = '#8E1B13';
+                borderColor = attackAccent.accent;
+                cardFill = attackAccent.bg;
+                chipBg = '#FFFFFF';
+                chipText = attackAccent.text;
                 statusLabel = 'Attack source';
-                iconBg = '#FDE8E5';
-                iconColor = '#8E1B13';
+                iconBg = '#FFFFFF';
+                iconColor = attackAccent.text;
               } else if (status === 'takeover') {
                 borderColor = '#E59A92';
                 cardFill = '#FFF6F5';

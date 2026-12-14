@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, Square } from 'lucide-react';
+import { Volume2, Square, BookOpen } from 'lucide-react';
+import { DominoMotif } from './DominoMotif';
 import { PlainResult } from '../engine/explainerTemplates';
 import { getSpeechSynthesisApi, selectLocalEnglishVoice } from '../utils/narrator';
 
@@ -115,8 +116,10 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
       className="coach-card px-3.5 py-2 space-y-1 bg-white border-[#E6DFD5]"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display font-bold text-base text-[#1B2540] leading-tight">
-          In plain words
+        <h3 className="font-display font-bold text-base text-[#1B2540] leading-tight flex items-center gap-2">
+          <DominoMotif className="w-4 h-4 shrink-0" />
+          <BookOpen className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+          <span>In plain words</span>
         </h3>
         {voice ? (
           <button

@@ -208,7 +208,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                   Scenario: <strong>{attackName}</strong> · Follow this order so downstream accounts cannot be re-entered through a compromised root.
                 </p>
               </div>
-              <div className="text-right text-xs text-[#4B5568] print:text-gray-700">
+              <div className="text-right text-sm text-[#4B5568] print:text-gray-700">
                 <div>Model estimate · India helpdesks</div>
               </div>
             </div>

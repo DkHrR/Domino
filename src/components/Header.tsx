@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Play,
   Gamepad2,
+  KeyRound,
 } from 'lucide-react';
 import { AI_PRIVACY_SENTENCE, checkGeminiSelfTest, formatSelfTestStatus, getAiDiagnosis, SelfTestResult } from '../utils/aiClient';
 import { BREACH_CHECK_PRIVACY_SENTENCE } from '../utils/breachClient';
@@ -18,8 +19,8 @@ interface HeaderProps {
   selectedCount: number;
   selectedIds?: string[];
   totalAvailable: number;
-  activeView: 'picker' | 'simulation' | 'game';
-  onViewChange: (view: 'picker' | 'simulation' | 'game') => void;
+  activeView: 'picker' | 'simulation' | 'game' | 'passwords';
+  onViewChange: (view: 'picker' | 'simulation' | 'game' | 'passwords') => void;
   onOpenEmergency: () => void;
   onOpenMethodology?: () => void;
   aiMode: boolean;
@@ -196,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="max-w-[220px] truncate">{selfTestText}</span>
                 </span>
               ) : (
-                <span className="hidden xl:inline-flex items-center gap-1 text-sm px-2 py-0.5 rounded-full border border-[#9CD9BA] bg-[#EAF7F0] text-[#14633E] font-semibold whitespace-nowrap">
+                <span className="hidden 2xl:inline-flex items-center gap-1 text-sm px-2 py-0.5 rounded-full border border-[#9CD9BA] bg-[#EAF7F0] text-[#14633E] font-semibold whitespace-nowrap">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Runs in your browser</span>
                 </span>
@@ -251,6 +252,21 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Gamepad2 className="hidden sm:inline w-3.5 h-3.5 shrink-0" />
             <span>Defend the chain</span>
+          </button>
+
+          <button
+            type="button"
+            data-nav-passwords="true"
+            onClick={() => onViewChange('passwords')}
+            className={`px-2 sm:px-2.5 py-1 rounded-xl text-sm border transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeView === 'passwords'
+                ? 'bg-[#0F6E8C] text-white border-[#0F6E8C] shadow-sm font-bold'
+                : 'bg-white text-[#1B2540] border-[#E6DFD5] hover:border-[#0F6E8C] font-semibold'
+            }`}
+            title="Open My passwords encrypted local vault"
+          >
+            <KeyRound className="hidden 2xl:inline w-3.5 h-3.5 shrink-0" />
+            <span>My passwords</span>
           </button>
 
           <button

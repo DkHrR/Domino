@@ -11,7 +11,11 @@ import {
   ShieldCheck,
   HelpCircle,
   X,
+  Compass,
+  Activity,
 } from 'lucide-react';
+import { getAttackAccent } from '../utils/attackTheme';
+import { DominoMotif } from './DominoMotif';
 
 export interface TranslationReviewStatus {
   hi: { reviewedBy: string | null; reviewedOn: string | null };
@@ -57,6 +61,7 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
   const accountsSafe = Math.max(0, accountsTotal - accountsFallen);
   const takeoverCount = blastRadius.accountsTakeover;
   const partialCount = blastRadius.accountsPartial;
+  const attackAccent = getAttackAccent(attack?.type);
 
   const [showAbout, setShowAbout] = useState(false);
   const aboutTriggerRef = useRef<HTMLButtonElement>(null);
@@ -108,6 +113,11 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
     <div className="space-y-3">
       {/* Compact Unified Summary Card: Headline + Counts/Doors Row */}
       <div
+        style={
+          attack !== null && accountsFallen > 0
+            ? { borderTop: `3px solid ${attackAccent.cssAccent}` }
+            : undefined
+        }
         className={`coach-card p-1.5 lg:p-3.5 space-y-0.5 lg:space-y-1.5 ${
           hideActions && attack !== null ? 'lg:rounded-b-none lg:border-b-0 lg:pb-0' : ''
         }`}
@@ -116,24 +126,33 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div data-cascade-headline="true" className="min-w-0">
             {!attack ? (
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1B2540] leading-tight lg:leading-snug">
-                Pick something above to test {accountPossessive} <span className="font-numeric">{accountsTotal}</span> accounts
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1B2540] leading-tight lg:leading-snug flex items-start gap-2">
+                <DominoMotif className="w-5 h-5 shrink-0 mt-0.5" />
+                <Compass className="w-5 h-5 text-[#0F6E8C] shrink-0 mt-0.5" />
+                <span>
+                  Pick something above to test {accountPossessive} <span className="font-numeric">{accountsTotal}</span> accounts
+                </span>
               </h2>
             ) : accountsFallen === 0 ? (
               <div>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#14633E] leading-snug">
-                  No path found in this model
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#14633E] leading-snug flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#14633E] shrink-0" />
+                  <span>No path found in this model</span>
                 </h2>
                 <p className="text-sm text-[#4B5568] font-semibold mt-0.5">
                   This does not mean {accountPossessive} accounts are safe.
                 </p>
               </div>
             ) : (
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1B2540] leading-tight lg:leading-snug">
-                <span className="text-[#9E2118] font-numeric">
-                  {accountsFallen}
-                </span>{' '}
-                of {accountPossessive} <span className="font-numeric">{accountsTotal}</span> accounts exposed
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1B2540] leading-tight lg:leading-snug flex items-center gap-2">
+                <DominoMotif accentColor={attackAccent.cssAccent} className="w-5 h-5 shrink-0" />
+                <Activity style={{ color: attackAccent.cssAccent }} className="w-4 h-4 shrink-0" />
+                <span>
+                  <span style={{ color: attackAccent.cssText }} className="font-numeric">
+                    {accountsFallen}
+                  </span>{' '}
+                  of {accountPossessive} <span className="font-numeric">{accountsTotal}</span> accounts exposed
+                </span>
               </h2>
             )}
           </div>
@@ -147,11 +166,17 @@ export const CascadeHeader: React.FC<CascadeHeaderProps> = ({
         ) : (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:gap-y-1.5 text-sm">
           <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF0EE] border border-[#F2B5AE] text-[#9E2118] font-semibold">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF0EE] border border-[#F2B5AE] text-[#9E2118] font-semibold"
+              title="Could be entered in this model using the recovery path shown."
+            >
               <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
               <span>Exposed <strong className="font-numeric">{takeoverCount}</strong></span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF6E6] border border-[#EDC678] text-[#7A4B00] font-semibold">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF6E6] border border-[#EDC678] text-[#7A4B00] font-semibold"
+              title="A second PIN or app lock still stands in the way in this model."
+            >
               <Lock className="w-3.5 h-3.5 shrink-0" />
               <span>PIN is the last barrier <strong className="font-numeric">{partialCount}</strong></span>
             </span>

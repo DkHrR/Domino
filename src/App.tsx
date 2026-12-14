@@ -40,6 +40,7 @@ import { DefendTheChainGame } from './components/DefendTheChainGame';
 import { BreachCheckModal } from './components/BreachCheckModal';
 import { PasswordCheckModal } from './components/PasswordCheckModal';
 import { MethodologyModal } from './components/MethodologyModal';
+import { MyPasswordsPage } from './components/MyPasswordsPage';
 import { fetchHealthCapabilities } from './utils/breachClient';
 import { CascadeResult } from './types/engine';
 
@@ -58,7 +59,7 @@ const DEFAULT_PRESET_IDS = [
 ];
 
 export const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<'picker' | 'simulation' | 'game'>('simulation');
+  const [activeView, setActiveView] = useState<'picker' | 'simulation' | 'game' | 'passwords'>('simulation');
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isStolenModalOpen, setIsStolenModalOpen] = useState(false);
   const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
@@ -388,6 +389,11 @@ export const App: React.FC = () => {
           <DefendTheChainGame
             baseGraph={masterGraph}
             onExitGame={() => setActiveView('simulation')}
+          />
+        ) : activeView === 'passwords' ? (
+          <MyPasswordsPage
+            isOfflineMode={isOfflineDemo}
+            onBackToSimulator={() => setActiveView('simulation')}
           />
         ) : (
           <div className="space-y-2.5">

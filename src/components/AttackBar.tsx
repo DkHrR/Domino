@@ -8,7 +8,10 @@ import {
   RotateCcw,
   AlertCircle,
   HelpCircle,
+  Shield,
 } from 'lucide-react';
+import { getAttackAccent } from '../utils/attackTheme';
+import { DominoMotif } from './DominoMotif';
 
 interface AttackBarProps {
   currentAttack: AttackConfig | null;
@@ -178,9 +181,16 @@ export const AttackBar: React.FC<AttackBarProps> = ({
     <div className="w-full space-y-2">
       {/* Neutral-state heading */}
       {currentAttack === null && (
-        <h2 className="font-display text-base font-bold text-[#1B2540]">
-          Step 1: Pick what goes wrong
-        </h2>
+        <div className="space-y-0.5">
+          <h2 className="font-display text-base font-bold text-[#1B2540] flex items-center gap-2">
+            <DominoMotif className="w-5 h-5 shrink-0" />
+            <Shield className="w-4 h-4 text-[#0F6E8C] shrink-0" />
+            <span>Step 1: Pick what goes wrong</span>
+          </h2>
+          <p className="text-sm text-[#4B5568]">
+            Pick one starting problem to see which other accounts it can reach.
+          </p>
+        </div>
       )}
 
       {/* 4 Attack Buttons: 2x2 grid on mobile (no horizontal scroller), single row on desktop */}
@@ -188,6 +198,7 @@ export const AttackBar: React.FC<AttackBarProps> = ({
         {ATTACK_OPTIONS.map((opt) => {
           const Icon = opt.icon;
           const isActive = currentAttack?.type === opt.type;
+          const theme = getAttackAccent(opt.type);
 
           return (
             <button
@@ -196,28 +207,37 @@ export const AttackBar: React.FC<AttackBarProps> = ({
               aria-pressed={isActive}
               onClick={() => handleAttackTypeChange(opt.type)}
               title={opt.shortDesc}
+              style={
+                isActive
+                  ? {
+                      borderColor: theme.cssAccent,
+                      backgroundColor: theme.cssBg,
+                      boxShadow: `inset 4px 0 0 ${theme.cssAccent}, 0 4px 12px rgba(27, 37, 64, 0.08)`,
+                    }
+                  : undefined
+              }
               className={`coach-btn ${
                 currentAttack !== null ? 'px-2.5 py-1.5 lg:px-3.5 lg:py-2' : 'p-2.5 lg:px-3.5 lg:py-2'
               } border text-left flex items-center gap-2.5 transition-all duration-300 motion-reduce:transition-none cursor-pointer lg:flex-1 ${
                 isActive
-                  ? 'border-[#D94E41] bg-[#FEF0EE] shadow-[inset_4px_0_0_#D94E41,0_4px_12px_rgba(217,78,65,0.12)]'
+                  ? ''
                   : 'border-[#E6DFD5] bg-white hover:border-[#0F6E8C] hover:bg-[#FAF7F2] shadow-sm'
               }`}
             >
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                style={
                   isActive
-                    ? 'bg-[#D94E41] text-white'
-                    : opt.iconTintClass
-                }`}
+                    ? { backgroundColor: theme.cssAccent, color: '#FFFFFF' }
+                    : { backgroundColor: theme.cssBg, color: theme.cssText }
+                }
+                className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
               >
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <span
-                  className={`font-display text-sm font-bold block leading-snug ${
-                    isActive ? 'text-[#9E2118]' : 'text-[#1B2540]'
-                  }`}
+                  style={{ color: isActive ? theme.cssText : '#1B2540' }}
+                  className="font-display text-sm font-bold block leading-snug"
                 >
                   {opt.label}
                 </span>

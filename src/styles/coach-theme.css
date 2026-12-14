@@ -21,6 +21,27 @@
   --primary-soft: #E8F4F8;
   --primary-border: #A8D4E2;
 
+  /* Per-Attack Accent Tokens (AA-compliant text >= 4.5:1) */
+  --attack-sim-accent: #0F6E8C;
+  --attack-sim-text: #0B566E;
+  --attack-sim-bg: #E8F4F8;
+  --attack-sim-border: #7CC0D6;
+
+  --attack-phone-accent: #B45309;
+  --attack-phone-text: #7A4B00;
+  --attack-phone-bg: #FEF6E6;
+  --attack-phone-border: #E8B85C;
+
+  --attack-email-accent: #4338CA;
+  --attack-email-text: #3730A3;
+  --attack-email-bg: #EEF2FF;
+  --attack-email-border: #A5B4FC;
+
+  --attack-password-accent: #7E22CE;
+  --attack-password-text: #6B21A8;
+  --attack-password-bg: #F3E8FF;
+  --attack-password-border: #C4B5FD;
+
   /* AA-compliant Status Colors (Text >= 4.5:1 on chip background) */
   --exposed-bg: #FEF0EE;
   --exposed-border: #F2B5AE;
@@ -69,9 +90,9 @@
   body {
     font-size: 16px;
     background-image:
-      radial-gradient(rgba(15, 110, 140, 0.07) 1px, transparent 1px),
-      linear-gradient(180deg, #FDFBF7 0%, #FAF7F2 55%, #F4EEE5 100%);
-    background-size: 22px 22px, 100% 100%;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230F6E8C' stroke-opacity='0.055' stroke-width='1.1'%3E%3Crect x='10' y='8' width='12' height='22' rx='3'/%3E%3Cline x1='12' y1='19' x2='20' y2='19'/%3E%3Ccircle cx='16' cy='13.5' r='1.2' fill='%230F6E8C' fill-opacity='0.055'/%3E%3Ccircle cx='16' cy='24.5' r='1.2' fill='%230F6E8C' fill-opacity='0.055'/%3E%3Crect x='42' y='34' width='12' height='22' rx='3' transform='rotate(12 48 45)'/%3E%3Cline x1='44' y1='45' x2='52' y2='45' transform='rotate(12 48 45)'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #FDFBF7 0%, #FAF7F2 55%, #F3ECE2 100%);
+    background-size: 64px 64px, 100% 100%;
     background-attachment: scroll;
   }
 }
@@ -96,7 +117,7 @@
 
 /* 16px Rounded Coach Cards with soft layered shadows */
 .coach-card {
-  background: var(--bg-card);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDFBF8 100%);
   border: 1px solid var(--border-card);
   border-radius: 16px;
   box-shadow: var(--shadow-card);
