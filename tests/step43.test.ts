@@ -1,7 +1,11 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { selectLocalEnglishVoice } from '../src/utils/narrator';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  resolveNarratorControlState,
+  selectLocalEnglishVoice,
+  VOICE_LOAD_TIMEOUT_MS,
+} from '../src/utils/narrator';
 import { PlainResultBlock } from '../src/components/PlainResultBlock';
 
 describe('Step 43: English narrator utility and PlainResultBlock', () => {
@@ -32,5 +36,46 @@ describe('Step 43: English narrator utility and PlainResultBlock', () => {
     expect(html).toContain('In plain words');
     expect(html).toContain('Voice unavailable');
     expect(html).not.toContain('98000');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('does not show Voice unavailable while speechSynthesis voices are still loading (renders disabled Read aloud until voiceschanged or 2s)', () => {
+    expect(VOICE_LOAD_TIMEOUT_MS).toBe(2000);
+    expect(
+      resolveNarratorControlState({ apiAvailable: true, voice: null, voicesSettled: false })
+    ).toBe('loading');
+    expect(
+      resolveNarratorControlState({ apiAvailable: true, voice: null, voicesSettled: true })
+    ).toBe('unavailable');
+    expect(
+      resolveNarratorControlState({
+        apiAvailable: true,
+        voice: { name: 'Local US', lang: 'en-US', localService: true, default: true } as SpeechSynthesisVoice,
+        voicesSettled: true,
+      })
+    ).toBe('ready');
+
+    vi.stubGlobal('window', {
+      speechSynthesis: { getVoices: () => [] },
+      SpeechSynthesisUtterance: function () {},
+    });
+
+    const loadingHtml = renderToStaticMarkup(
+      React.createElement(PlainResultBlock, {
+        result: {
+          attackerLine: 'In this model, someone moves your phone number to a SIM they control.',
+          countSentence: '10 of these 10 accounts are exposed in this model.',
+          stepsSentence: 'Turning on an extra sign-in step closes some paths.',
+          honestyLine: 'A teaching model, not a score of how likely an attack is.',
+        },
+        onOpenEmergency: () => {},
+      })
+    );
+    expect(loadingHtml).toContain('Read aloud');
+    expect(loadingHtml).toContain('disabled');
+    expect(loadingHtml).not.toContain('Voice unavailable');
   });
 });

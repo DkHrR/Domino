@@ -1,3 +1,17 @@
+export const VOICE_LOAD_TIMEOUT_MS = 2000;
+
+export type NarratorControlState = 'ready' | 'loading' | 'unavailable';
+
+export function resolveNarratorControlState(params: {
+  apiAvailable: boolean;
+  voice: SpeechSynthesisVoice | null;
+  voicesSettled: boolean;
+}): NarratorControlState {
+  if (!params.apiAvailable) return 'unavailable';
+  if (params.voice) return 'ready';
+  return params.voicesSettled ? 'unavailable' : 'loading';
+}
+
 export function selectLocalEnglishVoice(
   voices: readonly SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {

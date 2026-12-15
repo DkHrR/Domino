@@ -2,7 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, Square, BookOpen } from 'lucide-react';
 import { DominoMotif } from './DominoMotif';
 import { PlainResult } from '../engine/explainerTemplates';
-import { getSpeechSynthesisApi, selectLocalEnglishVoice } from '../utils/narrator';
+import {
+  getSpeechSynthesisApi,
+  resolveNarratorControlState,
+  selectLocalEnglishVoice,
+  VOICE_LOAD_TIMEOUT_MS,
+} from '../utils/narrator';
 
 interface PlainResultBlockProps {
   result: PlainResult;
@@ -14,6 +19,7 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
   onOpenEmergency,
 }) => {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [voicesSettled, setVoicesSettled] = useState<boolean>(() => getSpeechSynthesisApi() === null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -26,36 +32,58 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
     .filter(Boolean)
     .join(' ');
 
-  // Discover local English voices initially and on voiceschanged
+  // Discover local English voices initially and on voiceschanged (or settle after 2s)
   useEffect(() => {
     const synth = getSpeechSynthesisApi();
     if (!synth) {
       setVoice(null);
+      setVoicesSettled(true);
       return;
     }
 
-    const refreshVoice = () => {
-      try {
-        const list = synth.getVoices();
-        setVoice(selectLocalEnglishVoice(list));
-      } catch {
-        setVoice(null);
+    let settledTimer: number | null = window.setTimeout(() => {
+      setVoicesSettled(true);
+    }, VOICE_LOAD_TIMEOUT_MS);
+
+    const clearTimer = () => {
+      if (settledTimer !== null) {
+        window.clearTimeout(settledTimer);
+        settledTimer = null;
       }
     };
 
-    refreshVoice();
+    const applyVoices = (markSettledIfEmpty: boolean) => {
+      try {
+        const list = synth.getVoices();
+        const chosen = selectLocalEnglishVoice(list);
+        setVoice(chosen);
+        if (chosen || list.length > 0 || markSettledIfEmpty) {
+          clearTimer();
+          setVoicesSettled(true);
+        }
+      } catch {
+        setVoice(null);
+        clearTimer();
+        setVoicesSettled(true);
+      }
+    };
+
+    applyVoices(false);
+    const onVoicesChanged = () => applyVoices(true);
 
     if (typeof synth.addEventListener === 'function') {
-      synth.addEventListener('voiceschanged', refreshVoice);
+      synth.addEventListener('voiceschanged', onVoicesChanged);
       return () => {
-        synth.removeEventListener('voiceschanged', refreshVoice);
+        clearTimer();
+        synth.removeEventListener('voiceschanged', onVoicesChanged);
       };
     }
 
     const prevHandler = synth.onvoiceschanged;
-    synth.onvoiceschanged = refreshVoice;
+    synth.onvoiceschanged = onVoicesChanged;
     return () => {
-      if (synth.onvoiceschanged === refreshVoice) {
+      clearTimer();
+      if (synth.onvoiceschanged === onVoicesChanged) {
         synth.onvoiceschanged = prevHandler ?? null;
       }
     };
@@ -121,37 +149,61 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
           <BookOpen className="w-4 h-4 text-[#0F6E8C] shrink-0" />
           <span>In plain words</span>
         </h3>
-        {voice ? (
-          <button
-            type="button"
-            data-narrator-btn="true"
-            onClick={handleToggleNarrator}
-            className={`coach-btn inline-flex items-center gap-1.5 px-2.5 py-0 text-sm leading-tight font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-              isSpeaking
-                ? 'border-[#0F6E8C] bg-[#0F6E8C] text-white'
-                : 'border-[#D3C9BC] bg-[#FAF7F2] hover:border-[#0F6E8C] text-[#1B2540]'
-            }`}
-          >
-            {isSpeaking ? (
-              <>
-                <Square className="w-3.5 h-3.5 shrink-0" />
-                <span>Stop reading</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-[#0F6E8C] shrink-0" />
+        {(() => {
+          const narratorState = resolveNarratorControlState({
+            apiAvailable: getSpeechSynthesisApi() !== null,
+            voice,
+            voicesSettled,
+          });
+          if (narratorState === 'ready') {
+            return (
+              <button
+                type="button"
+                data-narrator-btn="true"
+                onClick={handleToggleNarrator}
+                className={`coach-btn inline-flex items-center gap-1.5 px-2.5 py-0 text-sm leading-tight font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                  isSpeaking
+                    ? 'border-[#0F6E8C] bg-[#0F6E8C] text-white'
+                    : 'border-[#D3C9BC] bg-[#FAF7F2] hover:border-[#0F6E8C] text-[#1B2540]'
+                }`}
+              >
+                {isSpeaking ? (
+                  <>
+                    <Square className="w-3.5 h-3.5 shrink-0" />
+                    <span>Stop reading</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-[#0F6E8C] shrink-0" />
+                    <span>Read aloud</span>
+                  </>
+                )}
+              </button>
+            );
+          }
+          if (narratorState === 'loading') {
+            return (
+              <button
+                type="button"
+                data-narrator-btn="true"
+                disabled
+                aria-disabled="true"
+                className="coach-btn inline-flex items-center gap-1.5 px-2.5 py-0 text-sm leading-tight font-semibold border border-[#D3C9BC] bg-[#FAF7F2] text-[#5E687B] opacity-70 cursor-not-allowed shrink-0 whitespace-nowrap"
+              >
+                <Volume2 className="w-3.5 h-3.5 text-[#5E687B] shrink-0" />
                 <span>Read aloud</span>
-              </>
-            )}
-          </button>
-        ) : (
-          <span
-            data-narrator-status="unavailable"
-            className="text-sm font-semibold text-[#5E687B] whitespace-nowrap"
-          >
-            Voice unavailable
-          </span>
-        )}
+              </button>
+            );
+          }
+          return (
+            <span
+              data-narrator-status="unavailable"
+              className="text-sm font-semibold text-[#5E687B] whitespace-nowrap"
+            >
+              Voice unavailable
+            </span>
+          );
+        })()}
       </div>
 
       <p className="text-sm text-[#1B2540] leading-[1.4]">
