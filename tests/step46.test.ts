@@ -4,12 +4,9 @@ import path from 'path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BreachCheckModal } from '../src/components/BreachCheckModal';
-import { LOCATION_FETCH_DELAY_MS } from '../src/components/StolenPhoneModal';
 
-describe('Step 46: XposedOrNot Email breach check, Stolen phone map, and arcade game invariants', () => {
+describe('Step 46: XposedOrNot Email breach check and arcade game invariants', () => {
   it('removes 4-second delay from BreachCheckModal in favor of normal Checking... state and 5-breach Show all UI', () => {
-    expect(LOCATION_FETCH_DELAY_MS).toBe(4000);
-
     const modalSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/BreachCheckModal.tsx'),
       'utf8'

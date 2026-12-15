@@ -15,6 +15,7 @@ interface GraphCanvasProps {
   enabledProtections?: Set<string>;
   animationKey: number;
   onAnimationComplete?: () => void;
+  headingOverride?: string | null;
 }
 
 interface NodeLayoutPosition {
@@ -177,6 +178,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   enabledProtections,
   animationKey,
   onAnimationComplete,
+  headingOverride = null,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -676,7 +678,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               />
               <Network className="w-4 h-4 text-[#0F6E8C] shrink-0" />
               <h2 className="font-display font-bold text-base text-[#1B2540]">
-                How it spreads
+                {headingOverride || 'How it spreads'}
               </h2>
               <span className="text-sm text-[#4B5568]">
                 · How accounts connect

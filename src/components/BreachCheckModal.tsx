@@ -11,6 +11,7 @@ import {
   BREACH_CHECK_PRIVACY_SENTENCE,
   BREACH_NOT_FOUND_SENTENCE,
   BreachCheckResult,
+  BreachCheckSuccess,
   checkEmailBreach,
   isPlausibleEmail,
   XPOSEDORNOT_OFFICIAL_HOME_URL,
@@ -22,6 +23,7 @@ interface BreachCheckModalProps {
   isOfflineMode?: boolean;
   returnFocusSelector?: string;
   initialResult?: BreachCheckResult | null;
+  onBreachResult?: (result: BreachCheckSuccess) => void;
 }
 
 export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
@@ -30,6 +32,7 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
   isOfflineMode = false,
   returnFocusSelector,
   initialResult = null,
+  onBreachResult,
 }) => {
   const [email, setEmail] = useState('');
   const [confirmOwn, setConfirmOwn] = useState(false);
@@ -147,6 +150,9 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
     if (!isOpenRef.current || requestSeqRef.current !== seq) return;
     setIsChecking(false);
     setResult(outcome);
+    if (outcome.ok) {
+      onBreachResult?.(outcome);
+    }
   };
 
   const resetResultView = () => {

@@ -30,7 +30,7 @@ import { CascadeExplainActions } from './components/CascadeExplainActions';
 
 import { Header } from './components/Header';
 import { AppPicker } from './components/AppPicker';
-import { AttackBar } from './components/AttackBar';
+import { AttackBar, buildDefaultPasswordLeakedConfig } from './components/AttackBar';
 import { CascadeHeader } from './components/CascadeHeader';
 import { GraphCanvas } from './components/GraphCanvas';
 import { FixPanel } from './components/FixPanel';
@@ -41,7 +41,8 @@ import { BreachCheckModal } from './components/BreachCheckModal';
 import { PasswordCheckModal } from './components/PasswordCheckModal';
 import { MethodologyModal } from './components/MethodologyModal';
 import { MyPasswordsPage } from './components/MyPasswordsPage';
-import { fetchHealthCapabilities } from './utils/breachClient';
+import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
+import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
 
 const fullGraph = servicesData as ServiceGraphData;
@@ -65,6 +66,7 @@ export const App: React.FC = () => {
   const [isBreachModalOpen, setIsBreachModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
+  const [breachResult, setBreachResult] = useState<BreachCheckSuccess | null>(null);
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
   const [breachConfigured, setBreachConfigured] = useState(false);
@@ -85,10 +87,15 @@ export const App: React.FC = () => {
     const onOffline = () => setBrowserOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    const clearInMemoryBreach = () => setBreachResult(null);
+    window.addEventListener('pagehide', clearInMemoryBreach);
+    window.addEventListener('beforeunload', clearInMemoryBreach);
     return () => {
       active = false;
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('pagehide', clearInMemoryBreach);
+      window.removeEventListener('beforeunload', clearInMemoryBreach);
     };
   }, []);
 
@@ -122,6 +129,10 @@ export const App: React.FC = () => {
   const subGraph = useMemo(() => {
     return subsetGraph(profiledGraph, selectedIds);
   }, [profiledGraph, selectedIds]);
+
+  const breachScenario = useMemo(() => {
+    return breachResult ? mapBreachToScenario(breachResult) : null;
+  }, [breachResult]);
 
   const allProtections = useMemo(() => {
     return getAllAvailableProtections(subGraph);
@@ -280,6 +291,22 @@ export const App: React.FC = () => {
 
   const handleReplayCascade = () => {
     if (!attack) return;
+    setAnimationKey((prev) => prev + 1);
+    setIsAnimating(true);
+  };
+
+  const handleBreachResult = (outcome: BreachCheckSuccess) => {
+    setBreachResult(outcome);
+    const mapped = mapBreachToScenario(outcome);
+    if (mapped.recommendedAttackType === 'password_leaked') {
+      setAttack(
+        buildDefaultPasswordLeakedConfig(
+          subGraph.nodes.filter((n) => n.id !== 'phone_number' && n.id !== 'primary_email')
+        )
+      );
+    } else {
+      setAttack({ type: 'email_hacked' });
+    }
     setAnimationKey((prev) => prev + 1);
     setIsAnimating(true);
   };
@@ -552,6 +579,10 @@ export const App: React.FC = () => {
                     onChangeWhatsappRecovery={(mode) =>
                       setProfile((p) => ({ ...p, whatsappRecovery: mode }))
                     }
+                    prioritizeUniquePasswords={
+                      attack?.type === 'password_leaked' &&
+                      Boolean(breachScenario?.prioritizeUniquePasswords)
+                    }
                   />
                 </section>
               );
@@ -665,6 +696,61 @@ export const App: React.FC = () => {
                     </div>
                   )}
 
+                  {breachScenario && (
+                    <div
+                      data-breach-scenario-summary="true"
+                      className={`coach-card p-3.5 sm:p-4 space-y-2 border ${
+                        breachScenario.found
+                          ? 'border-[#A5B4FC] bg-[#EEF2FF]/65'
+                          : 'border-[#9CD9BA] bg-[#EAF7F0]/75'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-sm font-bold text-[#1B2540]">
+                          Email check summary ·{' '}
+                          <span data-breach-summary-count="true" className="font-numeric">
+                            {breachScenario.breachCount}{' '}
+                            {breachScenario.breachCount === 1 ? 'breach' : 'breaches'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          data-breach-clear-result="true"
+                          onClick={() => setBreachResult(null)}
+                          className="coach-btn px-3 py-1.5 text-sm font-semibold border border-[#D3C9BC] bg-white hover:bg-[#FAF7F2] text-[#1B2540] cursor-pointer"
+                        >
+                          Clear result
+                        </button>
+                      </div>
+
+                      {breachScenario.topDataKinds.length > 0 && (
+                        <p data-breach-summary-kinds="true" className="text-sm text-[#4B5568]">
+                          Top data kinds:{' '}
+                          <span className="font-semibold text-[#1B2540]">
+                            {breachScenario.topDataKinds.join(', ')}
+                          </span>
+                        </p>
+                      )}
+
+                      <p
+                        data-breach-summary-sentence="true"
+                        className="text-sm font-semibold text-[#1B2540] leading-relaxed"
+                      >
+                        {breachScenario.primarySentence}
+                      </p>
+
+                      {breachScenario.extraLines.map((extraLine) => (
+                        <p
+                          key={extraLine}
+                          data-breach-summary-extra="true"
+                          className="text-sm font-semibold text-[#7A4B00] leading-relaxed"
+                        >
+                          {extraLine}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+
                   <section aria-label="Account Recovery Graph Canvas">
                     <GraphCanvas
                       graph={subGraph}
@@ -673,6 +759,11 @@ export const App: React.FC = () => {
                       enabledProtections={enabledProtections}
                       animationKey={animationKey}
                       onAnimationComplete={() => setIsAnimating(false)}
+                      headingOverride={
+                        attack?.type === 'email_hacked'
+                          ? breachScenario?.flowchartHeadingOverride ?? null
+                          : null
+                      }
                     />
                   </section>
                 </div>
@@ -739,6 +830,7 @@ export const App: React.FC = () => {
         onClose={() => setIsBreachModalOpen(false)}
         isOfflineMode={isOfflineDemo}
         returnFocusSelector='[data-attack-button="email_hacked"]'
+        onBreachResult={handleBreachResult}
       />
 
       <PasswordCheckModal

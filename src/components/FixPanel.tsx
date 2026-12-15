@@ -53,6 +53,7 @@ interface FixPanelProps {
   whatsappRecovery: WhatsAppRecoveryMode;
   onChangeWhatsappRecovery: (mode: WhatsAppRecoveryMode) => void;
   defaultShowDetailed?: boolean;
+  prioritizeUniquePasswords?: boolean;
 }
 
 export const FixPanel: React.FC<FixPanelProps> = ({
@@ -68,13 +69,37 @@ export const FixPanel: React.FC<FixPanelProps> = ({
   whatsappRecovery,
   onChangeWhatsappRecovery,
   defaultShowDetailed = false,
+  prioritizeUniquePasswords = false,
 }) => {
   const [showDetailedToggles, setShowDetailedToggles] = useState(defaultShowDetailed);
   const [showAllFloorAccounts, setShowAllFloorAccounts] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
-  const activeBundles = bundles.filter((b) => b.reduction > 0);
-  const greedyTop3 = rankedFixes.greedySequence.slice(0, 3);
+  const rawActiveBundles = bundles.filter((b) => b.reduction > 0);
+  const activeBundles = prioritizeUniquePasswords
+    ? [
+        ...rawActiveBundles.filter((b) => b.id === 'unique_passwords_everywhere'),
+        ...rawActiveBundles.filter((b) => b.id !== 'unique_passwords_everywhere'),
+      ]
+    : rawActiveBundles;
+
+  const uniquePasswordIds = prioritizeUniquePasswords
+    ? [
+        ...rankedFixes.greedySequence.filter((id) => id.startsWith('unique_password:')),
+        ...(rankedFixes.ranked ?? [])
+          .map((rp) => rp.protection)
+          .filter(
+            (id) =>
+              id.startsWith('unique_password:') && !rankedFixes.greedySequence.includes(id)
+          ),
+      ]
+    : [];
+  const greedyTop3 = prioritizeUniquePasswords && uniquePasswordIds.length > 0
+    ? [
+        ...uniquePasswordIds,
+        ...rankedFixes.greedySequence.filter((id) => !id.startsWith('unique_password:')),
+      ].slice(0, 3)
+    : rankedFixes.greedySequence.slice(0, 3);
 
   const getProtectionLabel = (id: string): { label: string; serviceName?: string } => {
     if (id === 'device_biometric_lock') {

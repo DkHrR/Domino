@@ -12,6 +12,12 @@ dist-ssr
 backup
 screenshots
 
+# Android build outputs and local SDK path
+android/build
+android/app/build
+android/.gradle
+android/local.properties
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

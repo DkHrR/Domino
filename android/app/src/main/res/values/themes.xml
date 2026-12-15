@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DominoSimWatch" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#0F6E8C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#0F6E8C</item>
+        <item name="android:windowBackground">#FAF7F2</item>
+    </style>
+</resources>

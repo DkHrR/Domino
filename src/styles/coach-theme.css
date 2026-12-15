@@ -376,14 +376,6 @@ select:focus-visible,
   }
 }
 
-/* Keep Leaflet map attribution readable (>= 14px) and non-blocking */
-.leaflet-container .leaflet-control-attribution {
-  font-size: 14px !important;
-  line-height: 1.3 !important;
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #1B2540 !important;
-}
-
 .font-arcade {
   font-family: var(--font-condensed);
   letter-spacing: 0.015em;

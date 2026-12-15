@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Domino SIM Watch</string>
+    <string name="app_tagline">Watches each SIM for sudden mobile signal loss</string>
+    <string name="what_it_does">Domino SIM Watch watches your mobile network signal separately for each SIM card while turned on. If a SIM is present, airplane mode is off, and mobile service is missing for 10 minutes in a row (Wi-Fi does not change this), it shows a local alert.\n\nEverything stays on this phone. This app has no internet permission and collects nothing.</string>
+    <string name="status_heading">Current status</string>
+    <string name="status_stopped">Stopped — not watching SIM service.</string>
+    <string name="status_starting">Starting watch service…</string>
+    <string name="status_permissions_needed">Please grant phone status and notification permissions so Domino SIM Watch can read SIM signal locally and show alerts.</string>
+    <string name="btn_start">Start</string>
+    <string name="btn_stop">Stop</string>
+    <string name="btn_test_alert">Test alert</string>
+    <string name="history_heading">Recent state changes (last 20)</string>
+    <string name="history_empty">No state changes recorded yet.</string>
+    <string name="btn_clear_list">Clear list</string>
+    <string name="battery_note">Some phones stop background apps to save battery. If alerts do not come, allow this app to run in the background.</string>
+    <string name="btn_battery_settings">Open battery settings</string>
+    <string name="before_lose_heading">Before you lose your phone</string>
+    <string name="before_lose_location_btn">Open location settings</string>
+    <string name="before_lose_security_btn">Open security settings</string>
+    <string name="before_lose_find_hub_text">Find Hub: this app cannot check this. Open Settings, search for Find Hub, and make sure it is on.</string>
+    <string name="before_lose_find_hub_btn">Open Find Hub website</string>
+    <string name="before_lose_i_checked">I checked</string>
+    <string name="before_lose_note">This app cannot switch these on for you.</string>
+    <string name="alert_title">No mobile network for 10 minutes</string>
+    <string name="alert_body">Your SIM has had no network for 10 minutes. This can happen in a SIM swap, and also in poor coverage. Use another phone to call your mobile company. If money has moved, call 1930.</string>
+    <string name="alert_call_1930">Call 1930</string>
+    <string name="ongoing_title">Domino SIM Watch is active</string>
+    <string name="ongoing_channel_name">SIM watch status</string>
+    <string name="ongoing_channel_desc">Shows that Domino SIM Watch is actively checking SIM signal on this phone.</string>
+    <string name="alert_channel_name">SIM outage alerts</string>
+    <string name="alert_channel_desc">Alerts when a SIM has no mobile network for 10 minutes while airplane mode is off.</string>
+</resources>
