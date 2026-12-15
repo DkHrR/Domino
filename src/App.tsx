@@ -41,6 +41,7 @@ import { BreachCheckModal } from './components/BreachCheckModal';
 import { PasswordCheckModal } from './components/PasswordCheckModal';
 import { MethodologyModal } from './components/MethodologyModal';
 import { MyPasswordsPage } from './components/MyPasswordsPage';
+import { ScamStories } from './components/ScamStories';
 import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
 import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
@@ -67,6 +68,10 @@ export const App: React.FC = () => {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
   const [breachResult, setBreachResult] = useState<BreachCheckSuccess | null>(null);
+  const [storyMatchNotice, setStoryMatchNotice] = useState<{
+    storyTitle: string;
+    attackType: AttackType;
+  } | null>(null);
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
   const [breachConfigured, setBreachConfigured] = useState(false);
@@ -226,6 +231,7 @@ export const App: React.FC = () => {
   };
 
   const handleSelectAttack = (newConfig: AttackConfig) => {
+    setStoryMatchNotice(null);
     setAttack(newConfig);
     setAnimationKey((prev) => prev + 1);
     setIsAnimating(true);
@@ -279,6 +285,30 @@ export const App: React.FC = () => {
       return next;
     });
     setAnimationKey((prev) => prev + 1);
+  };
+
+  const handleSelectAttackFromStory = (closestAttack: AttackType, storyTitle: string) => {
+    const nextConfig: AttackConfig =
+      closestAttack === 'password_leaked'
+        ? buildDefaultPasswordLeakedConfig(
+            subGraph.nodes.filter((n) => n.id !== 'phone_number' && n.id !== 'primary_email')
+          )
+        : { type: closestAttack };
+
+    setAttack(nextConfig);
+    setStoryMatchNotice({ storyTitle, attackType: closestAttack });
+    setAnimationKey((prev) => prev + 1);
+    setIsAnimating(true);
+    setIsEmergencyOpen(false);
+    setIsStolenModalOpen(false);
+    setIsBreachModalOpen(false);
+
+    requestAnimationFrame(() => {
+      const target = document.querySelector('[data-plain-result-block="true"]');
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   };
 
   const handleOpenPersonalCard = (weakestAttack: AttackConfig) => {
@@ -584,6 +614,36 @@ export const App: React.FC = () => {
                       Boolean(breachScenario?.prioritizeUniquePasswords)
                     }
                   />
+                  {attack === null && (
+                    <div className="mt-3">
+                      <ScamStories onSelectRiskyAttack={handleSelectAttackFromStory} />
+                    </div>
+                  )}
+                  {attack !== null &&
+                    storyMatchNotice &&
+                    storyMatchNotice.attackType === attack.type && (
+                      <div
+                        data-scam-story-match="true"
+                        className="mt-3 coach-card p-3.5 bg-[#E8F4F8]/70 border-[#A8D4E2] space-y-2"
+                      >
+                        <p className="text-sm font-bold text-[#1B2540]">
+                          Closest match in this model:{' '}
+                          <span className="text-[#0F6E8C]">
+                            {getAttackDisplayName(storyMatchNotice.attackType)}
+                          </span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStoryMatchNotice(null);
+                            setAttack(null);
+                          }}
+                          className="coach-btn px-3 py-1.5 text-sm font-semibold border border-[#D3C9BC] bg-white text-[#1B2540] hover:bg-[#FAF7F2] cursor-pointer"
+                        >
+                          Back
+                        </button>
+                      </div>
+                    )}
                 </section>
               );
 
