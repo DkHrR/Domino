@@ -1,15 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, MessageSquareWarning } from 'lucide-react';
 import { OTHER_CHOICE_RESPONSE, SCAM_STORIES, ScamStory } from '../data/scamStories';
 import { AttackType } from '../types/graph';
 
 interface ScamStoriesProps {
   onSelectRiskyAttack: (closestAttack: AttackType, storyTitle: string) => void;
+  initialStoryId?: string | null;
+  openRequestSeq?: number;
 }
 
-export const ScamStories: React.FC<ScamStoriesProps> = ({ onSelectRiskyAttack }) => {
-  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+export const ScamStories: React.FC<ScamStoriesProps> = ({
+  onSelectRiskyAttack,
+  initialStoryId = null,
+  openRequestSeq = 0,
+}) => {
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(initialStoryId);
   const [showOtherResponse, setShowOtherResponse] = useState(false);
+
+  useEffect(() => {
+    if (initialStoryId) {
+      setActiveStoryId(initialStoryId);
+      setShowOtherResponse(false);
+    }
+  }, [initialStoryId, openRequestSeq]);
 
   const activeStory: ScamStory | undefined = SCAM_STORIES.find((s) => s.id === activeStoryId);
 

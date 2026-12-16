@@ -42,6 +42,7 @@ import { PasswordCheckModal } from './components/PasswordCheckModal';
 import { MethodologyModal } from './components/MethodologyModal';
 import { MyPasswordsPage } from './components/MyPasswordsPage';
 import { ScamStories } from './components/ScamStories';
+import { MessageChecker } from './components/MessageChecker';
 import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
 import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
@@ -72,6 +73,10 @@ export const App: React.FC = () => {
     storyTitle: string;
     attackType: AttackType;
   } | null>(null);
+  const [storyOpenRequest, setStoryOpenRequest] = useState<{
+    storyId: string | null;
+    seq: number;
+  }>({ storyId: null, seq: 0 });
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
   const [breachConfigured, setBreachConfigured] = useState(false);
@@ -615,8 +620,22 @@ export const App: React.FC = () => {
                     }
                   />
                   {attack === null && (
-                    <div className="mt-3">
-                      <ScamStories onSelectRiskyAttack={handleSelectAttackFromStory} />
+                    <div className="mt-3 space-y-3">
+                      <ScamStories
+                        onSelectRiskyAttack={handleSelectAttackFromStory}
+                        initialStoryId={storyOpenRequest.storyId}
+                        openRequestSeq={storyOpenRequest.seq}
+                      />
+                      <MessageChecker
+                        onOpenStory={(storyId) => {
+                          setStoryOpenRequest((prev) => ({ storyId, seq: prev.seq + 1 }));
+                          requestAnimationFrame(() => {
+                            document
+                              .querySelector('[data-scam-stories="true"]')
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          });
+                        }}
+                      />
                     </div>
                   )}
                   {attack !== null &&
