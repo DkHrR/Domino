@@ -45,6 +45,7 @@ import { ScamStories } from './components/ScamStories';
 import { MessageChecker } from './components/MessageChecker';
 import { StageMode } from './components/StageMode';
 import { parseCardHash } from './utils/cardLink';
+import { bestFirstMove } from './utils/bestFirstMove';
 import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
 import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
@@ -227,6 +228,16 @@ export const App: React.FC = () => {
     if (!attack) return { ranked: [], greedySequence: [] };
     return rankFixes(subGraph, attack, Array.from(enabledProtections));
   }, [subGraph, attack, enabledProtections]);
+
+  const bestEmergencyFirstMove = useMemo(
+    () =>
+      bestFirstMove({
+        graph: subGraph,
+        attack,
+        currentProtections: enabledProtections,
+      }),
+    [subGraph, attack, enabledProtections]
+  );
 
   const emergencyActions = useMemo(() => {
     const activeAttack = attack ?? { type: 'sim_swap' as const };
@@ -957,6 +968,7 @@ export const App: React.FC = () => {
         attackName={getAttackDisplayName(attack?.type)}
         emergencyActions={emergencyActions}
         openedFromSharedLink={openedCardFromLink}
+        bestFirstMove={bestEmergencyFirstMove}
       />
 
       <StolenPhoneModal

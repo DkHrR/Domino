@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { EmergencyAction } from '../types/engine';
 import { EmergencyContact, EmergencyContactsMap } from '../types/graph';
+import type { BestFirstMoveResult } from '../utils/bestFirstMove';
 import rawContactsData from '../data/contacts.json';
 import {
   Printer,
@@ -20,6 +21,7 @@ interface EmergencyModalProps {
   attackName: string;
   emergencyActions: EmergencyAction[];
   openedFromSharedLink?: boolean;
+  bestFirstMove?: BestFirstMoveResult | null;
 }
 
 export const EmergencyModal: React.FC<EmergencyModalProps> = ({
@@ -28,6 +30,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   attackName,
   emergencyActions,
   openedFromSharedLink = false,
+  bestFirstMove = null,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -272,6 +275,20 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
               </div>
             </div>
           </div>
+
+          {bestFirstMove && (
+            <div
+              data-emergency-do-this-first="true"
+              className="rounded-xl border border-[#A8D4E2] bg-[#E8F4F8] px-4 py-3 text-[#1B2540] print:border-black print:bg-white print:text-black space-y-1"
+            >
+              <p className="font-display font-bold text-base text-[#0F6E8C] print:text-black">
+                Do this first: {bestFirstMove.moveName}
+              </p>
+              <p className="text-sm text-[#1B2540] print:text-black">
+                In this model, this one step leaves {bestFirstMove.after} of {bestFirstMove.total} accounts exposed instead of {bestFirstMove.before}.
+              </p>
+            </div>
+          )}
 
           {/* Action Steps (1..N) */}
           <div className="space-y-3">

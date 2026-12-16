@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { QR_BASE_URL } from '../data/siteLinks';
 import { buildQrUrl } from '../utils/qrLink';
+import { getStageKeyAction } from '../utils/stageKeys';
+
+export { getStageKeyAction };
 import { AttackType, ProfileSettings, ServiceGraphData, ServiceNode } from '../types/graph';
 import { CascadeResult, ProtectionBundle } from '../types/engine';
 import { subsetGraph } from '../engine/graph';
@@ -114,11 +117,15 @@ export const StageMode: React.FC<StageModeProps> = ({
   const [appliedBundle, setAppliedBundle] = useState(false);
   const [rewoundIds, setRewoundIds] = useState<string[]>([]);
   const [rewindDone, setRewindDone] = useState(false);
+  const [warningOpen, setWarningOpen] = useState(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeNodesRef = useRef<OscillatorNode[]>([]);
   const theatreTimersRef = useRef<number[]>([]);
   const qrBlockRef = useRef<HTMLDivElement | null>(null);
+  const warningOverlayRef = useRef<HTMLDivElement | null>(null);
+  const warningOpenerRef = useRef<HTMLElement | null>(null);
+  const wasWarningOpenRef = useRef(false);
 
   const selectableServices: ServiceNode[] = useMemo(
     () => masterGraph.nodes.filter((n) => n.id !== 'phone_number' && n.id !== 'primary_email'),
@@ -257,28 +264,81 @@ export const StageMode: React.FC<StageModeProps> = ({
     setFallDone(true);
   }, [clearTheatreTimers, fallOrderIds]);
 
-  // Escape key exits Stage Mode; S key skips fall animation on theatre screen
+  const playWarningTone = useCallback(() => {
+    if (!soundEnabled) return;
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } catch {
+      // continue silently if Web Audio is unavailable
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    if (warningOpen && !wasWarningOpenRef.current) {
+      warningOpenerRef.current = document.activeElement as HTMLElement | null;
+      wasWarningOpenRef.current = true;
+      unlockAudio();
+      playWarningTone();
+      window.requestAnimationFrame(() => {
+        warningOverlayRef.current?.focus();
+      });
+    } else if (!warningOpen && wasWarningOpenRef.current) {
+      wasWarningOpenRef.current = false;
+      const opener = warningOpenerRef.current;
+      warningOpenerRef.current = null;
+      if (opener && typeof opener.focus === 'function') {
+        opener.focus();
+      }
+    }
+  }, [warningOpen, unlockAudio, playWarningTone]);
+
+  // W toggles warning; Escape closes warning or exits Stage Mode; S skips fall animation on theatre screen
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      const action = getStageKeyAction(
+        e.key,
+        warningOpen,
+        screen === 'result' && outcome === 'risky' && !fallDone
+      );
+      if (action === 'toggle_warning') {
+        e.preventDefault();
+        setWarningOpen((prev) => !prev);
+        return;
+      }
+      if (action === 'close_warning') {
+        e.preventDefault();
+        setWarningOpen(false);
+        return;
+      }
+      if (action === 'exit') {
         e.preventDefault();
         closeAudioContext();
         onExit();
         return;
       }
-      if (
-        (e.key === 's' || e.key === 'S') &&
-        screen === 'result' &&
-        outcome === 'risky' &&
-        !fallDone
-      ) {
+      if (action === 'skip') {
         e.preventDefault();
         handleSkipTheatre();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeAudioContext, onExit, screen, outcome, fallDone, handleSkipTheatre]);
+  }, [closeAudioContext, onExit, screen, outcome, fallDone, warningOpen, handleSkipTheatre]);
 
   // Synthesized two-tone ringtone while on the ringing screen with sound enabled
   useEffect(() => {
@@ -673,6 +733,9 @@ export const StageMode: React.FC<StageModeProps> = ({
                 START
               </button>
             </div>
+            <p className="text-sm text-[#D7E6EC]">
+              Presenter: press W to show the SIM signal warning.
+            </p>
           </section>
         )}
 
@@ -973,6 +1036,41 @@ export const StageMode: React.FC<StageModeProps> = ({
       <footer className="w-full max-w-6xl mx-auto text-sm text-[#9BC0CE]">
         Teaching simulation · No sound or text is recorded or sent anywhere.
       </footer>
+
+      {warningOpen && (
+        <div
+          ref={warningOverlayRef}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="stage-warning-title"
+          tabIndex={-1}
+          data-stage-warning-overlay="true"
+          onClick={() => setWarningOpen(false)}
+          className="fixed inset-0 z-50 bg-[#7F1D1D] text-white flex flex-col justify-between p-6 sm:p-10 cursor-pointer outline-none"
+        >
+          <div>
+            <span className="inline-block px-2.5 py-1 rounded-full border border-[#F2C97D]/60 bg-[#F2C97D]/15 text-[#FDE6B1] text-xs font-bold tracking-wider uppercase">
+              SIMULATION
+            </span>
+          </div>
+
+          <div className="max-w-3xl mx-auto text-center space-y-5">
+            <h2
+              id="stage-warning-title"
+              className="font-display font-bold text-3xl sm:text-5xl text-white leading-tight"
+            >
+              SIM SIGNAL LOST — possible warning sign
+            </h2>
+            <p className="text-base sm:text-xl text-white/95 leading-relaxed">
+              This is a warning sign, not proof of a SIM swap. If you did not cause it, call your mobile company and 1930.
+            </p>
+          </div>
+
+          <div className="text-center text-sm text-white/80">
+            Click anywhere, press W, or press Escape to close
+          </div>
+        </div>
+      )}
     </div>
   );
 };
