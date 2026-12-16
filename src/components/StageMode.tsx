@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   AlertTriangle,
   Bell,
@@ -13,6 +14,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { QR_BASE_URL } from '../data/siteLinks';
+import { buildQrUrl } from '../utils/qrLink';
 import { AttackType, ProfileSettings, ServiceGraphData, ServiceNode } from '../types/graph';
 import { CascadeResult, ProtectionBundle } from '../types/engine';
 import { subsetGraph } from '../engine/graph';
@@ -115,6 +118,7 @@ export const StageMode: React.FC<StageModeProps> = ({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeNodesRef = useRef<OscillatorNode[]>([]);
   const theatreTimersRef = useRef<number[]>([]);
+  const qrBlockRef = useRef<HTMLDivElement | null>(null);
 
   const selectableServices: ServiceNode[] = useMemo(
     () => masterGraph.nodes.filter((n) => n.id !== 'phone_number' && n.id !== 'primary_email'),
@@ -489,6 +493,72 @@ export const StageMode: React.FC<StageModeProps> = ({
     ? afterApplyCascade.blastRadius.accountsFallen
     : currentlyExposedTileSet.size;
 
+  const qrUrl = useMemo(
+    () => buildQrUrl(QR_BASE_URL, STAGE_RISKY_ATTACK, chosenAppIds),
+    [chosenAppIds]
+  );
+
+  const qrHost = useMemo(() => {
+    try {
+      return new URL(QR_BASE_URL).host;
+    } catch {
+      return QR_BASE_URL;
+    }
+  }, []);
+
+  const showQrBlock = Boolean(
+    qrUrl &&
+      ((screen === 'result' && outcome !== 'risky') ||
+        (screen === 'result' && outcome === 'risky' && appliedBundle && rewindDone))
+  );
+
+  useEffect(() => {
+    if (!showQrBlock) return;
+    const rafId = window.requestAnimationFrame(() => {
+      if (qrBlockRef.current && typeof qrBlockRef.current.scrollIntoView === 'function') {
+        qrBlockRef.current.scrollIntoView({ block: 'center' });
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [showQrBlock]);
+
+  const renderTakeHomeQr = () => {
+    if (!qrUrl) return null;
+    return (
+      <div
+        ref={qrBlockRef}
+        data-stage-qr-block="true"
+        className="rounded-2xl border border-white/20 bg-white/10 p-5 flex flex-col sm:flex-row items-center gap-5"
+      >
+        <div
+          data-stage-qr-box="true"
+          className="inline-block bg-[#FFFFFF] p-3 rounded-xl shrink-0"
+        >
+          <QRCodeSVG
+            value={qrUrl}
+            size={220}
+            level="M"
+            bgColor="#FFFFFF"
+            fgColor="#000000"
+            marginSize={4}
+            className="w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] block"
+          />
+        </div>
+        <div className="space-y-2 text-center sm:text-left">
+          <h2 className="text-lg sm:text-xl font-display font-bold text-[#FAF7F2]">
+            Take your card with you
+          </h2>
+          <p className="text-sm sm:text-base text-[#D7E6EC] leading-relaxed">
+            Scan with your phone camera. Opens an emergency card for the apps you chose, in this model.
+          </p>
+          <p data-stage-qr-host="true" className="text-sm font-mono text-[#9BC0CE]">
+            {qrHost}
+          </p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
       data-stage-mode="true"
@@ -700,6 +770,7 @@ export const StageMode: React.FC<StageModeProps> = ({
               <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Run again</span>
             </button>
+            {renderTakeHomeQr()}
           </section>
         )}
 
@@ -893,6 +964,8 @@ export const StageMode: React.FC<StageModeProps> = ({
                 )}
               </div>
             )}
+
+            {appliedBundle && rewindDone && renderTakeHomeQr()}
           </section>
         )}
       </main>

@@ -19,19 +19,49 @@ interface WarningRule {
   text: string;
 }
 
-const SECRET_WORD_RE = /\b(otp|pin|cvv|password)\b/i;
+const SECRET_WORD_GLOBAL_RE = /\b(otp|pin|cvv|password)\b/gi;
 const ASK_SECRET_VERB_RE = /\b(share|send|give|tell|read\s+out|enter|reply|forward)\b/gi;
-const NEGATION_BEFORE_RE = /\b(do\s+not|don['’]t|never|not\s+to)\b/i;
+const NEGATION_BEFORE_RE = /\b(do\s+not|don['’]t|never|not\s+to)\b/gi;
+const PUNCTUATION_RE = /[^\w\s]/;
+
+function isAskVerbNegated(sentence: string, verbIndex: number): boolean {
+  const preceding = sentence.slice(0, verbIndex);
+  NEGATION_BEFORE_RE.lastIndex = 0;
+  let lastNegEnd = -1;
+  let negMatch: RegExpExecArray | null;
+  while ((negMatch = NEGATION_BEFORE_RE.exec(preceding)) !== null) {
+    lastNegEnd = negMatch.index + negMatch[0].length;
+  }
+  if (lastNegEnd === -1) return false;
+
+  const between = preceding.slice(lastNegEnd);
+  if (PUNCTUATION_RE.test(between)) return false;
+
+  const words = between.trim() ? between.trim().split(/\s+/) : [];
+  return words.length <= 2;
+}
 
 function asksForSecret(text: string): boolean {
   const sentences = text.split(/(?<=[.!?])\s+|\r?\n+/);
   for (const sentence of sentences) {
-    if (!SECRET_WORD_RE.test(sentence)) continue;
+    const secretRanges: Array<{ start: number; end: number }> = [];
+    SECRET_WORD_GLOBAL_RE.lastIndex = 0;
+    let sMatch: RegExpExecArray | null;
+    while ((sMatch = SECRET_WORD_GLOBAL_RE.exec(sentence)) !== null) {
+      secretRanges.push({ start: sMatch.index, end: sMatch.index + sMatch[0].length });
+    }
+    if (secretRanges.length === 0) continue;
+
     ASK_SECRET_VERB_RE.lastIndex = 0;
     let match: RegExpExecArray | null;
     while ((match = ASK_SECRET_VERB_RE.exec(sentence)) !== null) {
-      const preceding = sentence.slice(Math.max(0, match.index - 25), match.index);
-      if (!NEGATION_BEFORE_RE.test(preceding)) {
+      if (isAskVerbNegated(sentence, match.index)) continue;
+      const verbStart = match.index;
+      const verbEnd = verbStart + match[0].length;
+      const hasNearbySecret = secretRanges.some(
+        (s) => s.end >= verbStart - 40 && s.start <= verbEnd + 40
+      );
+      if (hasNearbySecret) {
         return true;
       }
     }
