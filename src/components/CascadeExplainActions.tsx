@@ -54,7 +54,7 @@ interface CascadeExplainActionsProps {
     show: boolean;
     lang: SupportedLanguage;
     text: string;
-    source: 'gemini' | 'builtin';
+    source: 'ai' | 'gemini' | 'builtin';
   };
   /** When rendered standalone in App.tsx, merges visually into CascadeHeader card on lg+ */
   standalone?: boolean;
@@ -107,7 +107,7 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
     showTranslations ? (initialExplanation?.lang ?? 'en') : 'en'
   );
   const [explanationText, setExplanationText] = useState<string>(initialExplanation?.text ?? '');
-  const [explanationSource, setExplanationSource] = useState<'gemini' | 'builtin'>(
+  const [explanationSource, setExplanationSource] = useState<'ai' | 'gemini' | 'builtin'>(
     initialExplanation?.source ?? 'builtin'
   );
   const currentResetKey = resetKey ?? attack;
@@ -357,10 +357,10 @@ export const CascadeExplainActions: React.FC<CascadeExplainActionsProps> = ({
               <div className="flex items-center justify-between pt-2 border-t border-[#E6DFD5] text-sm text-[#4B5568]">
                 <span>
                   Source:{' '}
-                  <strong className={explanationSource === 'gemini' ? 'text-[#0F6E8C]' : 'text-[#1B2540]'}>
-                    {explanationSource === 'gemini' ? 'Gemini' : 'Built-in text'}
+                  <strong className={explanationSource !== 'builtin' ? 'text-[#0F6E8C]' : 'text-[#1B2540]'}>
+                    {explanationSource !== 'builtin' ? 'An outside AI service' : 'Built-in text'}
                   </strong>
-                  {explanationSource === 'gemini' && ' · AI-written, may contain mistakes'}
+                  {explanationSource !== 'builtin' && ' · AI-written, may contain mistakes'}
                 </span>
                 {explanationSource === 'builtin' && (
                   <span className="text-sm text-[#5E687B]">

@@ -159,7 +159,7 @@ export const AppPicker: React.FC<AppPickerProps> = ({
         loggedInOnPhone: false,
         source: 'manual',
       });
-      setDraftError('Gemini unavailable. Please select your recovery methods manually.');
+      setDraftError('An outside AI service is unavailable. Please select your recovery methods manually.');
     }
   };
 

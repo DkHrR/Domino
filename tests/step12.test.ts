@@ -34,7 +34,7 @@ const SELECT_ALL_IDS = fullGraph.nodes
   .map((n) => n.id);
 
 const PRIVACY_SENTENCE =
-  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to Google Gemini.';
+  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to an outside AI service.';
 
 function extractVisibleAndAttrText(html: string): string {
   const parts: string[] = [];

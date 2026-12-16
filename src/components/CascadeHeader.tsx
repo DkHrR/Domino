@@ -37,7 +37,7 @@ interface CascadeHeaderProps {
     show: boolean;
     lang: SupportedLanguage;
     text: string;
-    source: 'gemini' | 'builtin';
+    source: 'ai' | 'gemini' | 'builtin';
   };
 }
 

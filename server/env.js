@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 export const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 /**
- * Scrubs any configured API key and anything matching AIza[0-9A-Za-z_-]+ from text.
+ * Scrubs any configured API key and common key token formats from text.
  */
 export function scrubApiKey(text, configuredKey = '') {
   if (!text) return '';
@@ -15,6 +15,7 @@ export function scrubApiKey(text, configuredKey = '') {
   if (configuredKey && configuredKey.length > 0) {
     out = out.split(configuredKey).join('[REDACTED]');
   }
+  out = out.replace(/nvapi-[0-9A-Za-z_-]+/g, '[REDACTED]');
   out = out.replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED]');
   return out;
 }
@@ -61,23 +62,38 @@ export function parseEnvText(rawText) {
 }
 
 /**
- * Checks whether a Gemini API key is empty or looks like a placeholder.
+ * Checks whether an NVIDIA API key is empty or looks like a placeholder.
  */
 export function getKeyWarning(apiKey) {
   if (!apiKey) {
-    return 'GEMINI_API_KEY is empty in .env.';
+    return 'NVIDIA_API_KEY is empty in .env.';
   }
   if (/your|paste|xxx|changeme/i.test(apiKey)) {
-    return 'GEMINI_API_KEY in .env looks like a placeholder.';
+    return 'NVIDIA_API_KEY in .env looks like a placeholder.';
   }
   if (apiKey.length < 30) {
-    return `GEMINI_API_KEY in .env is shorter than 30 characters (length ${apiKey.length}).`;
+    return `NVIDIA_API_KEY in .env is shorter than 30 characters (length ${apiKey.length}).`;
   }
   return null;
 }
 
 /**
- * Loads GEMINI_API_KEY and GEMINI_MODEL from <rootDir>/.env regardless of process.cwd().
+ * Loads .env variables into process.env without overriding already-set variables.
+ */
+export function loadDotenvIntoProcessEnv(rootDir = PROJECT_ROOT) {
+  const envPath = path.join(rootDir, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const raw = fs.readFileSync(envPath, 'utf8');
+  const parsed = parseEnvText(raw);
+  for (const [k, v] of Object.entries(parsed)) {
+    if (process.env[k] === undefined) {
+      process.env[k] = v;
+    }
+  }
+}
+
+/**
+ * Loads NVIDIA_API_KEY and NVIDIA_MODEL from process.env or <rootDir>/.env regardless of process.cwd().
  */
 export function loadEnvConfig(rootDir = PROJECT_ROOT) {
   const envPath = path.join(rootDir, '.env');
@@ -90,8 +106,16 @@ export function loadEnvConfig(rootDir = PROJECT_ROOT) {
     parsed = parseEnvText(raw);
   }
 
-  const apiKey = parsed.GEMINI_API_KEY ?? cleanEnvValue(process.env.GEMINI_API_KEY ?? '');
-  const model = parsed.GEMINI_MODEL || cleanEnvValue(process.env.GEMINI_MODEL ?? '') || 'gemini-2.5-flash';
+  const apiKey = cleanEnvValue(process.env.NVIDIA_API_KEY ?? '') || parsed.NVIDIA_API_KEY || '';
+  const model =
+    cleanEnvValue(process.env.NVIDIA_MODEL ?? '') ||
+    parsed.NVIDIA_MODEL ||
+    'meta/llama-3.3-70b-instruct';
+  const baseUrl = (
+    cleanEnvValue(process.env.NVIDIA_BASE_URL ?? '') ||
+    parsed.NVIDIA_BASE_URL ||
+    'https://integrate.api.nvidia.com/v1'
+  ).replace(/\/+$/, '');
   const port = cleanEnvValue(process.env.PORT ?? '') || parsed.PORT || '3001';
   const xposedOrNotApiBaseUrl = (
     cleanEnvValue(process.env.XPOSEDORNOT_API_BASE_URL ?? '') || 'https://api.xposedornot.com'
@@ -103,6 +127,7 @@ export function loadEnvConfig(rootDir = PROJECT_ROOT) {
     fileExists,
     apiKey,
     model,
+    baseUrl,
     port,
     xposedOrNotApiBaseUrl,
     warning,
@@ -131,7 +156,7 @@ export function getAiDiagnosisLine({ ok, httpStatus, errorStatus, errorReason, e
     status === 'UNAUTHENTICATED' ||
     /api[ _-]?key.*not valid|invalid api key|api_key_invalid|api key expired/.test(msg)
   ) {
-    return 'Key rejected: create a new key in Google AI Studio, paste it with no quotes or spaces as GEMINI_API_KEY=, restart.';
+    return 'Key rejected: create a new key in an outside AI service, paste it with no quotes or spaces as NVIDIA_API_KEY=, restart.';
   }
 
   if (httpStatus === 403 || status === 'PERMISSION_DENIED') {
@@ -139,7 +164,7 @@ export function getAiDiagnosisLine({ ok, httpStatus, errorStatus, errorReason, e
   }
 
   if (httpStatus === 404 || reason === 'MODEL_NOT_FOUND' || status === 'NOT_FOUND') {
-    return 'Model not available to this key: use one of the IDs listed above in GEMINI_MODEL.';
+    return 'Model not available to this key: use one of the IDs listed above in NVIDIA_MODEL.';
   }
 
   if (httpStatus === 429 || status === 'RESOURCE_EXHAUSTED' || reason === 'RATE_LIMIT_EXCEEDED') {
@@ -150,5 +175,5 @@ export function getAiDiagnosisLine({ ok, httpStatus, errorStatus, errorReason, e
     return 'No reply: network, firewall or proxy. Try a phone hotspot.';
   }
 
-  return `Gemini error (HTTP ${httpStatus}).`;
+  return `an outside AI service error (HTTP ${httpStatus}).`;
 }

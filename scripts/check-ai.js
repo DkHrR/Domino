@@ -1,108 +1,77 @@
-import { loadEnvConfig, scrubApiKey, getAiDiagnosisLine } from '../server/env.js';
+import { loadDotenvIntoProcessEnv, scrubApiKey } from '../server/env.js';
+import { getNvidiaConfig } from '../server/aiProvider.js';
 
 async function main() {
-  const cfg = loadEnvConfig();
+  loadDotenvIntoProcessEnv();
+  const cfg = getNvidiaConfig(process.env);
   const key = cfg.apiKey;
-  const keyPresent = Boolean(key);
-  const startsWithAIza = key.startsWith('AIza');
 
-  console.log(`Key present: ${keyPresent ? 'yes' : 'no'}`);
-  console.log(`Key length: ${key.length}`);
-  console.log(`Starts with "AIza": ${startsWithAIza ? 'yes' : 'no'}`);
-  console.log(`Model name from .env: ${cfg.model}`);
-  if (cfg.warning) {
-    console.log(`Warning: ${cfg.warning}`);
-  }
-
-  if (!keyPresent) {
-    const diag = getAiDiagnosisLine({
-      ok: false,
-      httpStatus: 0,
-      errorMessage: 'No key configured',
-    });
-    console.log('Available generateContent models: (skipped - no key)');
-    console.log('generateContent HTTP status: 0');
-    console.log('Google error status: none');
-    console.log('Google error reason: none');
-    console.log(`Diagnosis: ${diag}`);
+  if (!key) {
+    console.log('NVIDIA_API_KEY is not set.');
+    console.log(`NVIDIA_MODEL (${cfg.model}) in /models list: skipped (no key)`);
+    console.log('Chat HTTP status: 0');
+    console.log('Reply (first 100 chars): ');
     process.exit(0);
   }
 
-  // 1. GET models (key sent in x-goog-api-key header, never in URL)
-  let modelIds = [];
+  // 1. GET ${NVIDIA_BASE_URL}/models and print only whether NVIDIA_MODEL is in the list
   try {
-    const modelsRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+    const modelsRes = await fetch(`${cfg.baseUrl}/models`, {
       method: 'GET',
-      headers: { 'x-goog-api-key': key },
-      signal: AbortSignal.timeout(7000),
+      headers: {
+        Authorization: `Bearer ${key}`,
+      },
+      signal: AbortSignal.timeout(20000),
     });
+
     if (modelsRes.ok) {
       const modelsJson = await modelsRes.json();
-      modelIds = (modelsJson.models || [])
-        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-        .map((m) => String(m.name || '').replace(/^models\//, ''))
-        .filter(Boolean);
-      console.log(`Available generateContent models (${modelIds.length}): ${modelIds.join(', ') || '(none)'}`);
+      const ids = Array.isArray(modelsJson?.data)
+        ? modelsJson.data.map((m) => m?.id).filter((id) => typeof id === 'string')
+        : [];
+      const found = ids.includes(cfg.model);
+      console.log(`NVIDIA_MODEL (${cfg.model}) in /models list: ${found ? 'yes' : 'no'}`);
     } else {
-      const raw = scrubApiKey(await modelsRes.text(), key);
-      console.log(`Available generateContent models: failed (HTTP ${modelsRes.status}) ${raw.slice(0, 120).replace(/\s+/g, ' ')}`);
+      console.log(`NVIDIA_MODEL (${cfg.model}) in /models list: no (HTTP ${modelsRes.status})`);
     }
-  } catch (err) {
-    console.log(`Available generateContent models: error (${scrubApiKey(err?.message || String(err), key)})`);
+  } catch {
+    console.log(`NVIDIA_MODEL (${cfg.model}) in /models list: no (network error)`);
   }
 
-  // 2. Tiny generateContent call with configured model (key in x-goog-api-key header, never in URL)
-  let httpStatus = 0;
-  let errorStatus = '';
-  let errorReason = '';
-  let errorMessage = '';
-  let ok = false;
-
+  // 2. One tiny chat call, printing only HTTP status and first 100 chars of reply
+  let chatStatus = 0;
+  let replyPreview = '';
   try {
-    const genRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': key,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: 'ping' }] }],
-          generationConfig: { maxOutputTokens: 1 },
-        }),
-        signal: AbortSignal.timeout(7000),
-      }
-    );
-    httpStatus = genRes.status;
-    ok = genRes.ok;
-    if (!genRes.ok) {
-      const raw = scrubApiKey(await genRes.text(), key);
-      try {
-        const parsed = JSON.parse(raw);
-        if (typeof parsed.error?.status === 'string') errorStatus = parsed.error.status;
-        if (typeof parsed.error?.message === 'string') errorMessage = parsed.error.message;
-        if (Array.isArray(parsed.error?.details)) {
-          const detail = parsed.error.details.find((d) => typeof d?.reason === 'string');
-          if (detail) errorReason = detail.reason;
-        }
-      } catch {
-        errorMessage = raw.slice(0, 150);
-      }
+    const chatRes = await fetch(`${cfg.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: 'user', content: 'Reply with OK.' }],
+        temperature: 0.3,
+        max_tokens: 16,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    chatStatus = chatRes.status;
+    if (chatRes.ok) {
+      const chatJson = await chatRes.json();
+      const rawReply = String(chatJson?.choices?.[0]?.message?.content ?? '');
+      replyPreview = scrubApiKey(rawReply, key).replace(/\s+/g, ' ').trim().slice(0, 100);
     }
-  } catch (err) {
-    httpStatus = 0;
-    errorMessage = scrubApiKey(err?.message || String(err), key);
+  } catch {
+    chatStatus = 0;
   }
 
-  console.log(`generateContent HTTP status: ${httpStatus}`);
-  console.log(`Google error status: ${errorStatus || 'none'}`);
-  console.log(`Google error reason: ${errorReason || 'none'}`);
-  const diagnosis = getAiDiagnosisLine({ ok, httpStatus, errorStatus, errorReason, errorMessage });
-  console.log(`Diagnosis: ${scrubApiKey(diagnosis, key)}`);
+  console.log(`Chat HTTP status: ${chatStatus}`);
+  console.log(`Reply (first 100 chars): ${replyPreview}`);
 }
 
 main().catch((err) => {
-  console.error(scrubApiKey(err?.message || String(err)));
+  console.error(scrubApiKey(err?.message || 'check:ai failed', process.env.NVIDIA_API_KEY || ''));
   process.exit(1);
 });

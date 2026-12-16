@@ -10,7 +10,7 @@ import { validateExplainerOutput } from '../engine/explainerValidator';
 export type { SupportedLanguage };
 
 export const AI_PRIVACY_SENTENCE =
-  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to Google Gemini.';
+  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to an outside AI service.';
 
 export interface ExplainRequestData {
   attackType: AttackType;
@@ -24,7 +24,7 @@ export interface ExplainRequestData {
 interface ExplainResponse {
   success: boolean;
   explanation: string;
-  source: 'gemini' | 'builtin';
+  source: 'ai' | 'gemini' | 'builtin';
 }
 
 interface DraftAppResponse {
@@ -46,7 +46,7 @@ export interface SelfTestResult {
 }
 
 /**
- * Returns the plain-English one-line "what to do" diagnosis for a Gemini self-test result.
+ * Returns the plain-English one-line "what to do" diagnosis for an outside AI service self-test result.
  */
 export function getAiDiagnosis(res: SelfTestResult | null): string {
   if (!res) return '';
@@ -63,7 +63,7 @@ export function getAiDiagnosis(res: SelfTestResult | null): string {
     status === 'UNAUTHENTICATED' ||
     /api[ _-]?key.*not valid|invalid api key|api_key_invalid|api key expired/.test(msg)
   ) {
-    return 'Key rejected: create a new key in Google AI Studio, paste it with no quotes or spaces as GEMINI_API_KEY=, restart.';
+    return 'Key rejected: create a new key in an outside AI service, paste it with no quotes or spaces as NVIDIA_API_KEY=, restart.';
   }
 
   if (res.httpStatus === 403 || status === 'PERMISSION_DENIED') {
@@ -71,7 +71,7 @@ export function getAiDiagnosis(res: SelfTestResult | null): string {
   }
 
   if (res.httpStatus === 404 || reason === 'MODEL_NOT_FOUND' || status === 'NOT_FOUND') {
-    return 'Model not available to this key: use one of the IDs listed above in GEMINI_MODEL.';
+    return 'Model not available to this key: use one of the IDs listed above in NVIDIA_MODEL.';
   }
 
   if (res.httpStatus === 429 || status === 'RESOURCE_EXHAUSTED' || reason === 'RATE_LIMIT_EXCEEDED') {
@@ -82,12 +82,12 @@ export function getAiDiagnosis(res: SelfTestResult | null): string {
     return 'No reply: network, firewall or proxy. Try a phone hotspot.';
   }
 
-  return `Gemini error (HTTP ${res.httpStatus}).`;
+  return `an outside AI service error (HTTP ${res.httpStatus}).`;
 }
 
 /**
- * Formats a Gemini self-test result into a plain user-facing status message,
- * classifying failures from Google's error status/reason in the response body
+ * Formats an outside AI service self-test result into a plain user-facing status message,
+ * classifying failures from the error status/reason in the response body
  * rather than HTTP status code alone. Uses "not reachable" strictly for
  * timeouts or network failures. Never exposes API keys.
  */
@@ -95,23 +95,23 @@ export function formatSelfTestStatus(
   res: SelfTestResult | null,
   isTesting = false
 ): string {
-  if (isTesting) return 'Checking Gemini connection...';
+  if (isTesting) return 'Checking an outside AI service connection...';
   if (!res) return 'Checking...';
-  if (res.ok) return 'Gemini connected';
+  if (res.ok) return 'An outside AI service connected';
   if (res.errorMessage === 'No key configured') return 'No key configured';
 
   const reason = (res.errorReason || '').toUpperCase();
   const status = (res.errorStatus || '').toUpperCase();
   const msg = (res.errorMessage || '').toLowerCase();
 
-  // 1. Key rejection from explicit Google reason/status
+  // 1. Key rejection from explicit reason/status
   if (
     reason === 'API_KEY_INVALID' ||
     reason === 'API_KEY_EXPIRED' ||
     status === 'UNAUTHENTICATED' ||
     /api[ _-]?key.*not valid|invalid api key|api_key_invalid|api key expired/.test(msg)
   ) {
-    return 'Gemini rejected the key';
+    return 'an outside AI service rejected the key';
   }
 
   // 2. Quota / rate limit from body reason/status or 429
@@ -120,7 +120,7 @@ export function formatSelfTestStatus(
     status === 'RESOURCE_EXHAUSTED' ||
     reason === 'RATE_LIMIT_EXCEEDED'
   ) {
-    return 'Rate limited by Gemini';
+    return 'Rate limited by an outside AI service';
   }
 
   // 3. Model unavailable from body reason/status or 404
@@ -134,29 +134,29 @@ export function formatSelfTestStatus(
 
   // 4. Fallback permission/auth errors (only if not classified as rate-limit/model above)
   if (res.httpStatus === 401 || res.httpStatus === 403) {
-    return 'Gemini rejected the key';
+    return 'an outside AI service rejected the key';
   }
 
   // Timeout or network failure (not reachable ONLY here)
   if (res.httpStatus === 0) {
     if (msg.includes('timeout') || msg.includes('timed out') || msg.includes('abort')) {
-      return 'No reply in time (Gemini not reachable)';
+      return 'No reply in time (an outside AI service not reachable)';
     }
-    return 'Gemini not reachable';
+    return 'an outside AI service not reachable';
   }
 
   // 400 or other error NOT about the API key
   if (res.httpStatus === 400 || status === 'INVALID_ARGUMENT') {
-    return `Gemini request rejected (${res.errorStatus || 'HTTP 400'})`;
+    return `an outside AI service request rejected (${res.errorStatus || 'HTTP 400'})`;
   }
 
-  return `Gemini error (HTTP ${res.httpStatus})`;
+  return `an outside AI service error (HTTP ${res.httpStatus})`;
 }
 
 /**
- * Performs a live self-test check against the local Gemini proxy.
+ * Performs a live self-test check against the local outside AI service proxy.
  */
-export async function checkGeminiSelfTest(): Promise<SelfTestResult> {
+export async function checkAiSelfTest(): Promise<SelfTestResult> {
   try {
     const res = await fetch('/api/selftest', {
       signal: AbortSignal.timeout(5000),
@@ -208,8 +208,8 @@ export function buildExplainPayload(
 
 /**
  * Calls /api/draft-app with strict 8s timeout.
- * Returns source: "ai" ONLY when Gemini really answered and passed validation.
- * If Gemini is unavailable or fails, returns { success: false, reason: "ai_unavailable" }
+ * Returns source: "ai" ONLY when the outside AI service answered and passed validation.
+ * If the AI service is unavailable or fails, returns { success: false, reason: "ai_unavailable" }
  * so the user can use the clean manual form.
  */
 export async function draftAppWithAI(
@@ -268,7 +268,7 @@ export async function draftAppWithAI(
 /**
  * Calls /api/explain with 8s timeout and attack-specific fallback.
  * Maps machine IDs to human labels before sending or generating templates.
- * Post-checks Gemini outputs to ensure no banned words and 4-6 sentences.
+ * Post-checks AI outputs to ensure no banned words and 4-6 sentences.
  */
 export async function explainCascadeWithAI(
   data: ExplainRequestData,
@@ -303,13 +303,13 @@ export async function explainCascadeWithAI(
     if (res.ok) {
       const json = await res.json();
       if (json.success && json.explanation) {
-        // Client-side post check on Gemini text
+        // Client-side post check on AI output
         const check = validateExplainerOutput(json.explanation, language);
         if (check.valid) {
           return {
             success: true,
             explanation: json.explanation,
-            source: json.source === 'gemini' ? 'gemini' : 'builtin',
+            source: json.source === 'ai' || json.source === 'gemini' ? 'ai' : 'builtin',
           };
         }
       }

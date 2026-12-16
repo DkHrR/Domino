@@ -165,7 +165,7 @@ describe('Step 10b: Carry-over fixes, AI Diagnosis, and Translation Review', () 
       {
         input: { ok: false, httpStatus: 400, errorReason: 'API_KEY_INVALID', errorStatus: 'INVALID_ARGUMENT' },
         expected:
-          'Key rejected: create a new key in Google AI Studio, paste it with no quotes or spaces as GEMINI_API_KEY=, restart.',
+          'Key rejected: create a new key in an outside AI service, paste it with no quotes or spaces as NVIDIA_API_KEY=, restart.',
       },
       {
         input: { ok: false, httpStatus: 403, errorStatus: 'PERMISSION_DENIED' },
@@ -173,7 +173,7 @@ describe('Step 10b: Carry-over fixes, AI Diagnosis, and Translation Review', () 
       },
       {
         input: { ok: false, httpStatus: 404, errorStatus: 'NOT_FOUND' },
-        expected: 'Model not available to this key: use one of the IDs listed above in GEMINI_MODEL.',
+        expected: 'Model not available to this key: use one of the IDs listed above in NVIDIA_MODEL.',
       },
       {
         input: { ok: false, httpStatus: 429, errorStatus: 'RESOURCE_EXHAUSTED' },

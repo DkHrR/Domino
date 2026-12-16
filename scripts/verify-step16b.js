@@ -18,7 +18,7 @@ mkdirSync(LOCAL_DIR, { recursive: true });
 mkdirSync(ARTIFACT_DIR, { recursive: true });
 
 const PRIVACY_SENTENCE =
-  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to Google Gemini.';
+  'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to an outside AI service.';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const assert = (cond, msg) => {

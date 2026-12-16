@@ -4,7 +4,18 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { loadEnvConfig, scrubApiKey, getAiDiagnosisLine, sliceExistingNodeIdsForServer } from './env.js';
+import {
+  loadDotenvIntoProcessEnv,
+  loadEnvConfig,
+  scrubApiKey,
+} from './env.js';
+import {
+  AI_BUSY_MESSAGE,
+  AI_UNAVAILABLE_MESSAGE,
+  buildDraftAppMessages,
+  buildExplainMessages,
+  createAiProvider,
+} from './aiProvider.js';
 import { validateAppDraft } from '../src/engine/appValidator.ts';
 import {
   generateAttackSpecificExplanation,
@@ -15,6 +26,7 @@ import {
   sanitizeExplainInput,
 } from '../src/engine/inputSanitizer.ts';
 
+loadDotenvIntoProcessEnv();
 const envConfig = loadEnvConfig();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -27,8 +39,8 @@ const isOffline =
 const app = express();
 app.set('trust proxy', 1);
 const PORT = envConfig.port || 3001;
-const GEMINI_API_KEY = isOffline ? null : envConfig.apiKey || null;
-const GEMINI_MODEL = envConfig.model || 'gemini-2.5-flash';
+const aiProvider = createAiProvider();
+const aiStartupConfig = aiProvider.getConfig();
 const XPOSEDORNOT_API_BASE_URL = envConfig.xposedOrNotApiBaseUrl || 'https://api.xposedornot.com';
 
 // 1. Request body limit: max 10 KB
@@ -95,18 +107,19 @@ app.use(['/api/draft-app', '/api/explain'], (req, res, next) => {
 
 // Helper: Safely redacts API keys from text or URL for logging
 function redactKey(str) {
-  return scrubApiKey(str, GEMINI_API_KEY || '');
+  return scrubApiKey(str, aiProvider.getConfig().apiKey || '');
 }
 
 // ----------------------------------------------------
 // GET /api/health
 // ----------------------------------------------------
 app.get('/api/health', (req, res) => {
+  const cfg = aiProvider.getConfig();
   res.json({
     status: 'ok',
-    aiConfigured: Boolean(GEMINI_API_KEY && GEMINI_MODEL),
+    aiConfigured: aiProvider.isConfigured(isOffline),
     breachConfigured: !isOffline,
-    model: GEMINI_MODEL,
+    model: cfg.model,
     offline: isOffline,
   });
 });
@@ -300,101 +313,58 @@ app.use(
 
 // ----------------------------------------------------
 // GET /api/selftest
-// Makes one tiny live Gemini call and returns { ok, httpStatus, model, errorMessage? }
-// Never includes the key anywhere. Logs non-200 responses to console.
+// Checks outside AI service availability without revealing keys or key errors.
 // ----------------------------------------------------
 app.get('/api/selftest', async (req, res) => {
-  if (!GEMINI_API_KEY) {
+  const cfg = aiProvider.getConfig();
+  if (!aiProvider.isConfigured(isOffline)) {
     return res.json({
       ok: false,
       httpStatus: 0,
-      model: GEMINI_MODEL,
+      model: cfg.model,
       errorMessage: 'No key configured',
-      diagnosis: getAiDiagnosisLine({ ok: false, httpStatus: 0, errorMessage: 'No key configured' }),
+      diagnosis: AI_UNAVAILABLE_MESSAGE,
     });
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: 'ping' }] }],
-        generationConfig: { maxOutputTokens: 1 },
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
+  const aiRes = await aiProvider.chatCompletion({
+    messages: [{ role: 'user', content: 'ping' }],
+    maxTokens: 1,
+    offline: isOffline,
+  });
 
-    if (response.ok) {
-      return res.json({
-        ok: true,
-        httpStatus: response.status,
-        model: GEMINI_MODEL,
-        diagnosis: 'OK.',
-      });
-    }
-
-    const rawError = await response.text();
-    const redacted = redactKey(rawError);
-    console.warn(`[GEMINI SELFTEST NON-200 ${response.status}]`, redacted.slice(0, 200));
-
-    let shortReason = `HTTP ${response.status}`;
-    let errorStatus;
-    let errorReason;
-    try {
-      const parsed = JSON.parse(redacted);
-      if (parsed.error?.message) {
-        shortReason = parsed.error.message.slice(0, 100);
-      }
-      if (typeof parsed.error?.status === 'string') {
-        errorStatus = parsed.error.status;
-      }
-      if (Array.isArray(parsed.error?.details)) {
-        const detailWithReason = parsed.error.details.find(
-          (d) => typeof d?.reason === 'string'
-        );
-        if (detailWithReason) {
-          errorReason = detailWithReason.reason;
-        }
-      }
-    } catch (_) {}
-
+  if (aiRes.ok) {
     return res.json({
-      ok: false,
-      httpStatus: response.status,
-      model: GEMINI_MODEL,
-      errorMessage: shortReason,
-      errorStatus,
-      errorReason,
-      diagnosis: getAiDiagnosisLine({
-        ok: false,
-        httpStatus: response.status,
-        errorStatus,
-        errorReason,
-        errorMessage: shortReason,
-      }),
-    });
-  } catch (err) {
-    const msg = redactKey(err.message);
-    console.warn('[GEMINI SELFTEST ERROR]', msg);
-    return res.json({
-      ok: false,
-      httpStatus: 0,
-      model: GEMINI_MODEL,
-      errorMessage: msg,
-      diagnosis: getAiDiagnosisLine({ ok: false, httpStatus: 0, errorMessage: msg }),
+      ok: true,
+      httpStatus: 200,
+      model: aiRes.model,
+      diagnosis: 'OK.',
     });
   }
+
+  if (aiRes.status === 429) {
+    return res.json({
+      ok: false,
+      httpStatus: 429,
+      model: aiRes.model,
+      errorMessage: AI_BUSY_MESSAGE,
+      diagnosis: AI_BUSY_MESSAGE,
+    });
+  }
+
+  return res.json({
+    ok: false,
+    httpStatus: 503,
+    model: aiRes.model,
+    errorMessage: AI_UNAVAILABLE_MESSAGE,
+    diagnosis: AI_UNAVAILABLE_MESSAGE,
+  });
 });
 
 // ----------------------------------------------------
 // POST /api/draft-app
 // Input hygiene: appName max 40 chars, letters/digits/space and . - & only.
-// Returns source: "ai" ONLY when Gemini really answered and passed validation.
+// Returns source: "ai" ONLY when the AI responded and passed validation.
 // Otherwise returns { success: false, reason: "ai_unavailable" }.
 // ----------------------------------------------------
 app.post('/api/draft-app', async (req, res) => {
@@ -408,57 +378,35 @@ app.post('/api/draft-app', async (req, res) => {
 
   const { appName, existingNodeIds } = sanitizeResult.data;
 
-  if (GEMINI_API_KEY && GEMINI_MODEL) {
-    const prompt = `You are an expert security auditor of mobile apps and web services in India.
-Analyze the account recovery architecture of the service: "${appName}".
-Return a JSON object conforming strictly to this vocabulary:
-- "name": string (official clean name of the service, e.g. "Zerodha Kite")
-- "category": one of exactly ["financial", "identity", "communication", "social", "commerce", "transport", "work", "entertainment", "core"]
-- "resetVia": array containing ONLY items from ["phone_otp", "email_link", "other_account:<id>"] where other_account must ONLY be one of existing ids: ${JSON.stringify(sliceExistingNodeIdsForServer(existingNodeIds))}
-- "supportedProtections": array containing ONLY items from ["strong_2fa", "separate_recovery_email", "upi_daily_limit"] that this app actually supports
-- "secondSecret": boolean (true if high-value transactions require a secondary MPIN, UPI PIN, or transaction password)
-- "loggedInOnPhone": boolean (true if commonly kept logged in on a smartphone app)
+  if (aiProvider.isConfigured(isOffline)) {
+    const aiRes = await aiProvider.chatCompletion({
+      messages: buildDraftAppMessages({ appName, existingNodeIds }),
+      maxTokens: 1024,
+      offline: isOffline,
+    });
 
-Output raw JSON ONLY. No markdown fences, no explanatory text.`;
-
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        }),
-        signal: AbortSignal.timeout(7500),
+    if (aiRes.status === 429) {
+      return res.status(429).json({
+        success: false,
+        reason: 'ai_unavailable',
+        error: AI_BUSY_MESSAGE,
       });
+    }
 
-      if (response.ok) {
-        const data = await response.json();
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (candidateText) {
-          const parsed = JSON.parse(candidateText);
-          const validation = validateAppDraft(parsed, existingNodeIds);
-          if (validation.success && validation.data) {
-            return res.json({
-              success: true,
-              draft: validation.data,
-              source: 'ai',
-            });
-          }
+    if (aiRes.ok && aiRes.content) {
+      try {
+        const parsed = JSON.parse(aiRes.content);
+        const validation = validateAppDraft(parsed, existingNodeIds);
+        if (validation.success && validation.data) {
+          return res.json({
+            success: true,
+            draft: validation.data,
+            source: 'ai',
+          });
         }
-      } else {
-        const rawError = await response.text();
-        console.warn(`[GEMINI DRAFT NON-200 ${response.status}]`, redactKey(rawError).slice(0, 200));
+      } catch {
+        console.warn('[AI ERROR] status=invalid_json');
       }
-    } catch (err) {
-      console.warn('[GEMINI DRAFT ERROR]', redactKey(err.message));
     }
   }
 
@@ -466,15 +414,15 @@ Output raw JSON ONLY. No markdown fences, no explanatory text.`;
   return res.json({
     success: false,
     reason: 'ai_unavailable',
-    error: 'AI unavailable',
+    error: AI_UNAVAILABLE_MESSAGE,
   });
 });
 
 // ----------------------------------------------------
 // POST /api/explain
 // Input hygiene: attackType in 4 known, arrays max 10, items max 40 chars.
-// Post-check on Gemini output: discard text if banned phrases or not 4-6 sentences.
-// Source: "gemini" for Gemini output; "builtin" for template output.
+// Post-check on AI output: discard text if banned phrases or not 4-6 sentences.
+// Source: "ai" for AI output; "builtin" for template output.
 // ----------------------------------------------------
 app.post('/api/explain', async (req, res) => {
   const sanitizeResult = sanitizeExplainInput(req.body);
@@ -495,66 +443,40 @@ app.post('/api/explain', async (req, res) => {
     language,
   } = sanitizeResult.data;
 
-  // Attempt Gemini API generation first if configured
-  if (GEMINI_API_KEY && GEMINI_MODEL) {
-    const langNames = { en: 'English', hi: 'Hindi', mr: 'Marathi' };
-    const prompt = `You are explaining digital security to an everyday smartphone user in India in simple words.
-Scenario:
-- Threat scenario: "${attackType}"
-- Accounts compromised: ${accountsFallen} out of ${accountsTotal} total accounts
-- Accounts with secondary PIN protection standing: ${accountsPartial}
-- Sample affected accounts: ${exposedAppNames.slice(0, 4).join(', ')}
-- Recommended primary defenses: ${topFixNames.slice(0, 2).join(', ')}
+  // Attempt AI API generation first if configured
+  if (aiProvider.isConfigured(isOffline)) {
+    const aiRes = await aiProvider.chatCompletion({
+      messages: buildExplainMessages({
+        attackType,
+        accountsFallen,
+        accountsTotal,
+        accountsPartial,
+        exposedAppNames,
+        topFixNames,
+        language,
+      }),
+      maxTokens: 350,
+      offline: isOffline,
+    });
 
-Instructions:
-1. Explain in ${langNames[language]}.
-2. Write between 4 and 6 short, clear, non-technical sentences.
-3. Absolutely NO cybersecurity jargon (do not use "lateral movement", "threat actor", "attack vector").
-4. NEVER use the words "hack", "hacked", or "hacker" in any language. Use "exposed" instead.
-5. NEVER say anything is "100% safe" or "completely safe". Use "much safer" instead.
-6. Mention PIN-protected financial apps only if ${accountsPartial} > 0.
-7. Plain text only. No bullets, no headings.`;
-
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 350,
-          },
-        }),
-        signal: AbortSignal.timeout(7500),
+    if (aiRes.status === 429) {
+      return res.status(429).json({
+        success: false,
+        reason: 'ai_unavailable',
+        error: AI_BUSY_MESSAGE,
       });
+    }
 
-      if (response.ok) {
-        const data = await response.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) {
-          // Post-check: discard text if it contains banned phrases or is not 4 to 6 sentences
-          const postCheck = validateExplainerOutput(text, language);
-          if (postCheck.valid) {
-            return res.json({
-              success: true,
-              explanation: text,
-              source: 'gemini',
-            });
-          } else {
-            console.warn(`[GEMINI EXPLAIN DISCARDED] Post-check failed: ${postCheck.reason}`);
-          }
-        }
-      } else {
-        const rawError = await response.text();
-        console.warn(`[GEMINI EXPLAIN NON-200 ${response.status}]`, redactKey(rawError).slice(0, 200));
+    if (aiRes.ok && aiRes.content) {
+      const postCheck = validateExplainerOutput(aiRes.content, language);
+      if (postCheck.valid) {
+        return res.json({
+          success: true,
+          explanation: aiRes.content,
+          source: 'ai',
+        });
       }
-    } catch (err) {
-      console.warn('[GEMINI EXPLAIN ERROR]', redactKey(err.message));
+      console.warn('[AI ERROR] status=post_check_failed');
     }
   }
 
@@ -619,7 +541,7 @@ if (isMainModule) {
     if (isOffline) {
       console.log('Domino running in OFFLINE mode (AI disabled)');
     } else {
-      console.log(`Model configured from .env: ${GEMINI_MODEL}`);
+      console.log(`Model configured: ${aiStartupConfig.model}`);
     }
 
     if (process.argv.includes('--open') || process.env.DOMINO_OPEN === 'true') {

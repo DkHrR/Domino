@@ -6,11 +6,14 @@ export function parseEnvText(rawText: string): Record<string, string>;
 
 export function getKeyWarning(apiKey: string): string | null;
 
+export function loadDotenvIntoProcessEnv(rootDir?: string): void;
+
 export function loadEnvConfig(rootDir?: string): {
   envPath: string;
   fileExists: boolean;
   apiKey: string;
   model: string;
+  baseUrl: string;
   port: string;
   xposedOrNotApiBaseUrl: string;
   warning: string | null;

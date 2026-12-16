@@ -54,7 +54,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
     });
   });
 
-  describe('3. AI status wording and stubbed Gemini responses', () => {
+  describe('3. AI status wording and stubbed outside AI service responses', () => {
     it('returns distinct plain messages for every self-test status and uses "not reachable" only for timeout/network failure', () => {
       const noKey = formatSelfTestStatus({
         ok: false,
@@ -72,7 +72,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
           model: 'gemini-3.8-flash',
           errorMessage: 'API key not valid',
         });
-        expect(rejected).toContain('Gemini rejected the key');
+        expect(rejected).toContain('an outside AI service rejected the key');
         expect(rejected.toLowerCase()).not.toContain('not reachable');
       }
 
@@ -109,7 +109,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
         model: 'gemini-3.8-flash',
         errorMessage: 'fetch failed',
       });
-      expect(networkErr).toBe('Gemini not reachable');
+      expect(networkErr).toBe('an outside AI service not reachable');
 
       const otherErr = formatSelfTestStatus({
         ok: false,
@@ -117,7 +117,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
         model: 'gemini-3.8-flash',
         errorMessage: 'Service unavailable',
       });
-      expect(otherErr).toBe('Gemini error (HTTP 503)');
+      expect(otherErr).toBe('an outside AI service error (HTTP 503)');
       expect(otherErr.toLowerCase()).not.toContain('not reachable');
     });
 
@@ -167,7 +167,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
       expect(res.draft).toBeUndefined();
     });
 
-    it('replaces a Gemini explanation containing a banned phrase with the built-in template', async () => {
+    it('replaces an outside AI service explanation containing a banned phrase with the built-in template', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
         new Response(
           JSON.stringify({

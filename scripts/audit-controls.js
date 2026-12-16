@@ -657,11 +657,11 @@ async function runAuditForViewport(browser, width, height, captureContent = fals
   await delay(2000);
   const aiStatusText = await page.evaluate(() => {
     const el = Array.from(document.querySelectorAll('span')).find(
-      (s) => s.innerText.includes('Gemini') || s.innerText.includes('No key configured') || s.innerText.includes('Model unavailable') || s.innerText.includes('Rate limited')
+      (s) => s.innerText.includes('outside AI service') || s.innerText.includes('No key configured') || s.innerText.includes('Model unavailable') || s.innerText.includes('Rate limited')
     );
     return el ? el.innerText.trim() : null;
   });
-  const aiConnected = aiStatusText === 'Gemini connected';
+  const aiConnected = aiStatusText === 'An outside AI service connected';
   logRow(vp, 'AI & Explainer', 'AI mode toggle & status', 'Click AI: Off -> AI: On', `Status shown: "${aiStatusText}"`, aiConnected ? 'PASS' : 'BLOCKED');
 
   await page.evaluate(() => {
@@ -684,11 +684,11 @@ async function runAuditForViewport(browser, width, height, captureContent = fals
     }, lang);
     await delay(350);
     const hasBadge = await page.evaluate(() =>
-      document.body.innerText.includes('Built-in text') || document.body.innerText.includes('Gemini')
+      document.body.innerText.includes('Built-in text') || document.body.innerText.includes('outside AI service')
     );
     logRow(vp, 'AI & Explainer', `Explainer (${lang})`, `Select ${lang}`, clickedLang && hasBadge ? 'Rendered explanation with source badge' : 'Missing', clickedLang && hasBadge ? 'PASS' : 'DEAD');
   }
-  logRow(vp, 'AI & Explainer', 'AI live draft / AI live explainer', 'Call live Gemini proxy', aiConnected ? 'Gemini responded' : `Status: "${aiStatusText}" (fallback used)`, aiConnected ? 'PASS' : 'BLOCKED');
+  logRow(vp, 'AI & Explainer', 'AI live draft / AI live explainer', 'Call live outside AI service proxy', aiConnected ? 'Outside AI service responded' : `Status: "${aiStatusText}" (fallback used)`, aiConnected ? 'PASS' : 'BLOCKED');
 
   // Share image
   await page.evaluate(() => {

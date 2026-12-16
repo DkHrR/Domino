@@ -12,7 +12,7 @@ import {
   Gamepad2,
   KeyRound,
 } from 'lucide-react';
-import { AI_PRIVACY_SENTENCE, checkGeminiSelfTest, formatSelfTestStatus, getAiDiagnosis, SelfTestResult } from '../utils/aiClient';
+import { AI_PRIVACY_SENTENCE, checkAiSelfTest, formatSelfTestStatus, getAiDiagnosis, SelfTestResult } from '../utils/aiClient';
 import { BREACH_CHECK_PRIVACY_SENTENCE } from '../utils/breachClient';
 
 interface HeaderProps {
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     if (aiMode) {
       setIsTesting(true);
-      checkGeminiSelfTest()
+      checkAiSelfTest()
         .then((res) => {
           setSelfTest(res);
           setIsTesting(false);
@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </summary>
                   <div className="mt-1.5 space-y-1 text-sm text-[#4B5568]">
                     <p>
-                      Status: <strong>{selfTestText}</strong> · <code>GEMINI_MODEL={selfTest.model}</code>
+                      Status: <strong>{selfTestText}</strong> · <code>NVIDIA_MODEL={selfTest.model}</code>
                     </p>
                     {aiDiagnosisText && (
                       <p data-ai-diagnosis="true" className="font-semibold text-[#9E2118]">
@@ -136,6 +136,9 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                     <p>
                       {AI_PRIVACY_SENTENCE}
+                    </p>
+                    <p>
+                      When AI is on, the scenario text (not your passwords or personal data) is sent to an outside AI service.
                     </p>
                     <p>
                       {BREACH_CHECK_PRIVACY_SENTENCE}
@@ -187,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
                       ? 'text-[#14633E] bg-[#EAF7F0] border-[#9CD9BA]'
                       : 'text-[#7A4B00] bg-[#FEF6E6] border-[#EDC678]'
                   }`}
-                  title={aiDiagnosisText && selfTest && !selfTest.ok ? aiDiagnosisText : 'Live Gemini connection status'}
+                  title={aiDiagnosisText && selfTest && !selfTest.ok ? aiDiagnosisText : 'Live outside AI service status'}
                 >
                   {selfTest?.ok ? (
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -278,7 +281,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-[#0F6E8C] text-white border-[#0F6E8C]'
                 : 'bg-white text-[#4B5568] border-[#E6DFD5] hover:border-[#0F6E8C] hover:text-[#1B2540]'
             }`}
-            title="Toggle optional Gemini AI mode"
+            title="When AI is on, the scenario text (not your passwords or personal data) is sent to an outside AI service."
           >
             <Sparkles className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
             <span className="hidden sm:inline">AI: {aiMode ? 'On' : 'Off'}</span>

@@ -5,7 +5,7 @@ import { GRAPH_SCROLL_HINT } from '../src/components/GraphCanvas';
 describe('Step 16c: pinned AI privacy sentence & graph scroll hint', () => {
   it('pins the exact AI_PRIVACY_SENTENCE literal', () => {
     const EXPECTED_PRIVACY_SENTENCE =
-      'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to Google Gemini.';
+      'AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to an outside AI service.';
     expect(AI_PRIVACY_SENTENCE).toBe(EXPECTED_PRIVACY_SENTENCE);
   });
 
