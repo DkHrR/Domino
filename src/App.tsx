@@ -43,6 +43,7 @@ import { MethodologyModal } from './components/MethodologyModal';
 import { MyPasswordsPage } from './components/MyPasswordsPage';
 import { ScamStories } from './components/ScamStories';
 import { MessageChecker } from './components/MessageChecker';
+import { StageMode } from './components/StageMode';
 import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
 import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
@@ -77,6 +78,9 @@ export const App: React.FC = () => {
     storyId: string | null;
     seq: number;
   }>({ storyId: null, seq: 0 });
+  const [isStageMode, setIsStageMode] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.location.hash === '#stage'
+  );
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
   const [breachConfigured, setBreachConfigured] = useState(false);
@@ -100,12 +104,17 @@ export const App: React.FC = () => {
     const clearInMemoryBreach = () => setBreachResult(null);
     window.addEventListener('pagehide', clearInMemoryBreach);
     window.addEventListener('beforeunload', clearInMemoryBreach);
+    const onHashChange = () => {
+      setIsStageMode(window.location.hash === '#stage');
+    };
+    window.addEventListener('hashchange', onHashChange);
     return () => {
       active = false;
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('pagehide', clearInMemoryBreach);
       window.removeEventListener('beforeunload', clearInMemoryBreach);
+      window.removeEventListener('hashchange', onHashChange);
     };
   }, []);
 
@@ -395,6 +404,25 @@ export const App: React.FC = () => {
       activeProtectionsCount: enabledProtections.size,
     });
   };
+
+  const handleExitStageMode = () => {
+    if (typeof window !== 'undefined' && window.location.hash === '#stage') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setIsStageMode(false);
+  };
+
+  if (isStageMode) {
+    return (
+      <StageMode
+        masterGraph={masterGraph}
+        sampleAppIds={DEFAULT_PRESET_IDS.slice(0, 5)}
+        profile={profile}
+        getAttackDisplayName={getAttackDisplayName}
+        onExit={handleExitStageMode}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1B2540]">
