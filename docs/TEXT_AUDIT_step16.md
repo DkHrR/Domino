@@ -1,6 +1,6 @@
 # Domino Text Audit (Step 16c)
 
-AI-on privacy bar sentence: `AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to Google Gemini.`
+AI-on privacy bar sentence: `AI mode is on: the app name you type, the attack type, up to 4 exposed app names, up to 2 suggested step names, the catalogue of app IDs, summary counts and your language choice are sent to an outside AI service.`
 
 Graph scroll hint: `Scroll sideways to see all steps`
 

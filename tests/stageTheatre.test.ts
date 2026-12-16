@@ -126,7 +126,7 @@ describe('Stage Mode part 2a: Theatre and Apply rewind', () => {
       'utf8'
     );
     expect(src).toContain('handleSkipTheatre');
-    expect(src).toContain("e.key === 's' || e.key === 'S'");
+    expect(src).toContain('getStageKeyAction');
     expect(src).toContain('prefersReducedMotionEnabled()');
     expect(src).toContain('setFallenTileIds(fallOrderIds)');
     expect(src).toContain('setFallDone(true)');
