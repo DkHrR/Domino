@@ -44,6 +44,7 @@ import { MyPasswordsPage } from './components/MyPasswordsPage';
 import { ScamStories } from './components/ScamStories';
 import { MessageChecker } from './components/MessageChecker';
 import { StageMode } from './components/StageMode';
+import { parseCardHash } from './utils/cardLink';
 import { BreachCheckSuccess, fetchHealthCapabilities } from './utils/breachClient';
 import { mapBreachToScenario } from './utils/breachToScenario';
 import { CascadeResult } from './types/engine';
@@ -81,6 +82,7 @@ export const App: React.FC = () => {
   const [isStageMode, setIsStageMode] = useState<boolean>(
     () => typeof window !== 'undefined' && window.location.hash === '#stage'
   );
+  const [openedCardFromLink, setOpenedCardFromLink] = useState(false);
   const [serverOnline, setServerOnline] = useState(false);
   const [serverOffline, setServerOffline] = useState(false);
   const [breachConfigured, setBreachConfigured] = useState(false);
@@ -104,8 +106,36 @@ export const App: React.FC = () => {
     const clearInMemoryBreach = () => setBreachResult(null);
     window.addEventListener('pagehide', clearInMemoryBreach);
     window.addEventListener('beforeunload', clearInMemoryBreach);
+
+    const applyCardLinkIfPresent = (hash: string) => {
+      if (hash === '#stage') {
+        setIsStageMode(true);
+        return;
+      }
+      setIsStageMode(false);
+      const parsed = parseCardHash(hash);
+      if (!parsed) return;
+
+      setActiveView('simulation');
+      setSelectedIds(parsed.appIds);
+      setHasCustomizedSelection(true);
+      setEnabledProtections(new Set());
+      setAttack(
+        parsed.attack === 'password_leaked'
+          ? buildDefaultPasswordLeakedConfig(
+              fullGraph.nodes.filter((n) => parsed.appIds.includes(n.id))
+            )
+          : { type: parsed.attack }
+      );
+      setOpenedCardFromLink(true);
+      setIsEmergencyOpen(true);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    };
+
+    applyCardLinkIfPresent(window.location.hash);
+
     const onHashChange = () => {
-      setIsStageMode(window.location.hash === '#stage');
+      applyCardLinkIfPresent(window.location.hash);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => {
@@ -920,9 +950,13 @@ export const App: React.FC = () => {
 
       <EmergencyModal
         isOpen={isEmergencyOpen}
-        onClose={() => setIsEmergencyOpen(false)}
+        onClose={() => {
+          setIsEmergencyOpen(false);
+          setOpenedCardFromLink(false);
+        }}
         attackName={getAttackDisplayName(attack?.type)}
         emergencyActions={emergencyActions}
+        openedFromSharedLink={openedCardFromLink}
       />
 
       <StolenPhoneModal

@@ -19,6 +19,7 @@ interface EmergencyModalProps {
   onClose: () => void;
   attackName: string;
   emergencyActions: EmergencyAction[];
+  openedFromSharedLink?: boolean;
 }
 
 export const EmergencyModal: React.FC<EmergencyModalProps> = ({
@@ -26,6 +27,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   onClose,
   attackName,
   emergencyActions,
+  openedFromSharedLink = false,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -194,6 +196,14 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
           data-emergency-scroll="true"
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 print:p-0 print:overflow-visible print:flex-none"
         >
+          {openedFromSharedLink && (
+            <p
+              data-card-shared-link-note="true"
+              className="rounded-xl border border-[#A8D4E2] bg-[#E8F4F8] px-3.5 py-2 text-sm font-semibold text-[#0F6E8C] no-print"
+            >
+              Opened from a shared link. Based on the apps in the link, in this model.
+            </p>
+          )}
           {/* Card Header */}
           <div className="border-b border-[#E6DFD5] pb-4 print:border-black print:pb-3">
             <div className="flex flex-wrap justify-between items-start gap-2">

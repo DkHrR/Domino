@@ -19,6 +19,26 @@ interface WarningRule {
   text: string;
 }
 
+const SECRET_WORD_RE = /\b(otp|pin|cvv|password)\b/i;
+const ASK_SECRET_VERB_RE = /\b(share|send|give|tell|read\s+out|enter|reply|forward)\b/gi;
+const NEGATION_BEFORE_RE = /\b(do\s+not|don['’]t|never|not\s+to)\b/i;
+
+function asksForSecret(text: string): boolean {
+  const sentences = text.split(/(?<=[.!?])\s+|\r?\n+/);
+  for (const sentence of sentences) {
+    if (!SECRET_WORD_RE.test(sentence)) continue;
+    ASK_SECRET_VERB_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = ASK_SECRET_VERB_RE.exec(sentence)) !== null) {
+      const preceding = sentence.slice(Math.max(0, match.index - 25), match.index);
+      if (!NEGATION_BEFORE_RE.test(preceding)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 const WARNING_RULES: readonly WarningRule[] = [
   {
     id: 'urgency',
@@ -29,11 +49,6 @@ const WARNING_RULES: readonly WarningRule[] = [
     id: 'account_threat',
     pattern: /\b(blocked|suspended|expire|expired|closed|closing|kyc)\b/i,
     text: 'Account-threat or KYC wording warns that an account may stop working.',
-  },
-  {
-    id: 'asks_secret',
-    pattern: /\b(otp|pin|cvv|password)\b/i,
-    text: 'Asks for an OTP, PIN, CVV, or password that callers or messages should never request.',
   },
   {
     id: 'remote_access',
@@ -102,6 +117,12 @@ export function analyzeMessage(rawText: string): MessageAnalysisResult {
     if (rule.pattern.test(trimmed)) {
       signs.push({ id: rule.id, text: rule.text });
     }
+  }
+  if (asksForSecret(trimmed)) {
+    signs.push({
+      id: 'asks_secret',
+      text: 'Asks for an OTP, PIN, CVV, or password that callers or messages should never request.',
+    });
   }
 
   const suggestedStoryId = inferSuggestedStoryId(trimmed);
