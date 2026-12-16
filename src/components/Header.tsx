@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </summary>
                   <div className="mt-1.5 space-y-1 text-sm text-[#4B5568]">
                     <p>
-                      Status: <strong>{selfTestText}</strong> · <code>NVIDIA_MODEL={selfTest.model}</code>
+                      Status: <strong>{selfTestText}</strong>
                     </p>
                     {aiDiagnosisText && (
                       <p data-ai-diagnosis="true" className="font-semibold text-[#9E2118]">
@@ -138,7 +138,7 @@ export const Header: React.FC<HeaderProps> = ({
                       {AI_PRIVACY_SENTENCE}
                     </p>
                     <p>
-                      When AI is on, the scenario text (not your passwords or personal data) is sent to an outside AI service.
+                      When AI is on, the app name you type and a short summary of the scenario are sent to an outside AI service. Do not type names, phone numbers, passwords or codes.
                     </p>
                     <p>
                       {BREACH_CHECK_PRIVACY_SENTENCE}
@@ -281,7 +281,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-[#0F6E8C] text-white border-[#0F6E8C]'
                 : 'bg-white text-[#4B5568] border-[#E6DFD5] hover:border-[#0F6E8C] hover:text-[#1B2540]'
             }`}
-            title="When AI is on, the scenario text (not your passwords or personal data) is sent to an outside AI service."
+            title="When AI is on, the app name you type and a short summary of the scenario are sent to an outside AI service. Do not type names, phone numbers, passwords or codes."
           >
             <Sparkles className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
             <span className="hidden sm:inline">AI: {aiMode ? 'On' : 'Off'}</span>

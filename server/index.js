@@ -322,7 +322,7 @@ app.get('/api/selftest', async (req, res) => {
       ok: false,
       httpStatus: 0,
       model: cfg.model,
-      errorMessage: 'No key configured',
+      errorMessage: AI_UNAVAILABLE_MESSAGE,
       diagnosis: AI_UNAVAILABLE_MESSAGE,
     });
   }

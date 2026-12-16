@@ -82,7 +82,7 @@ export function getAiDiagnosis(res: SelfTestResult | null): string {
     return 'No reply: network, firewall or proxy. Try a phone hotspot.';
   }
 
-  return `an outside AI service error (HTTP ${res.httpStatus}).`;
+  return `The outside AI service error (HTTP ${res.httpStatus}).`;
 }
 
 /**
@@ -98,6 +98,7 @@ export function formatSelfTestStatus(
   if (isTesting) return 'Checking an outside AI service connection...';
   if (!res) return 'Checking...';
   if (res.ok) return 'An outside AI service connected';
+  if (res.errorMessage === 'AI is not available right now') return 'AI is not available right now';
   if (res.errorMessage === 'No key configured') return 'No key configured';
 
   const reason = (res.errorReason || '').toUpperCase();
@@ -111,7 +112,7 @@ export function formatSelfTestStatus(
     status === 'UNAUTHENTICATED' ||
     /api[ _-]?key.*not valid|invalid api key|api_key_invalid|api key expired/.test(msg)
   ) {
-    return 'an outside AI service rejected the key';
+    return 'The outside AI service rejected the key';
   }
 
   // 2. Quota / rate limit from body reason/status or 429
@@ -134,7 +135,7 @@ export function formatSelfTestStatus(
 
   // 4. Fallback permission/auth errors (only if not classified as rate-limit/model above)
   if (res.httpStatus === 401 || res.httpStatus === 403) {
-    return 'an outside AI service rejected the key';
+    return 'The outside AI service rejected the key';
   }
 
   // Timeout or network failure (not reachable ONLY here)
@@ -142,15 +143,15 @@ export function formatSelfTestStatus(
     if (msg.includes('timeout') || msg.includes('timed out') || msg.includes('abort')) {
       return 'No reply in time (an outside AI service not reachable)';
     }
-    return 'an outside AI service not reachable';
+    return 'The outside AI service not reachable';
   }
 
   // 400 or other error NOT about the API key
   if (res.httpStatus === 400 || status === 'INVALID_ARGUMENT') {
-    return `an outside AI service request rejected (${res.errorStatus || 'HTTP 400'})`;
+    return `The outside AI service request rejected (${res.errorStatus || 'HTTP 400'})`;
   }
 
-  return `an outside AI service error (HTTP ${res.httpStatus})`;
+  return `The outside AI service error (HTTP ${res.httpStatus})`;
 }
 
 /**

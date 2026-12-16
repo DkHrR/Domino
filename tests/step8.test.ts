@@ -195,7 +195,7 @@ describe('Step 8: Verification Badges, UPI Wording, Teacher Preset & AI Error Cl
   });
 
   describe('5. AI failure classification from Google response body status/reason', () => {
-    it('classifies HTTP 400 with API_KEY_INVALID as "an outside AI service rejected the key"', () => {
+    it('classifies HTTP 400 with API_KEY_INVALID as "The outside AI service rejected the key"', () => {
       const msg = formatSelfTestStatus({
         ok: false,
         httpStatus: 400,
@@ -204,7 +204,7 @@ describe('Step 8: Verification Badges, UPI Wording, Teacher Preset & AI Error Cl
         errorReason: 'API_KEY_INVALID',
         errorMessage: 'API key not valid. Please pass a valid API key.',
       });
-      expect(msg).toBe('an outside AI service rejected the key');
+      expect(msg).toBe('The outside AI service rejected the key');
     });
 
     it('does NOT say "rejected the key" for an HTTP 400 unrelated to the API key', () => {
@@ -218,7 +218,7 @@ describe('Step 8: Verification Badges, UPI Wording, Teacher Preset & AI Error Cl
       });
       expect(msg.toLowerCase()).not.toContain('rejected the key');
       expect(msg.toLowerCase()).not.toContain('not reachable');
-      expect(msg).toContain('an outside AI service request rejected');
+      expect(msg).toContain('The outside AI service request rejected');
     });
 
     it('classifies RESOURCE_EXHAUSTED and NOT_FOUND by body reason/status rather than HTTP code alone', () => {

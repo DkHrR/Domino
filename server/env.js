@@ -175,5 +175,5 @@ export function getAiDiagnosisLine({ ok, httpStatus, errorStatus, errorReason, e
     return 'No reply: network, firewall or proxy. Try a phone hotspot.';
   }
 
-  return `an outside AI service error (HTTP ${httpStatus}).`;
+  return `The outside AI service error (HTTP ${httpStatus}).`;
 }

@@ -72,7 +72,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
           model: 'gemini-3.8-flash',
           errorMessage: 'API key not valid',
         });
-        expect(rejected).toContain('an outside AI service rejected the key');
+        expect(rejected).toContain('The outside AI service rejected the key');
         expect(rejected.toLowerCase()).not.toContain('not reachable');
       }
 
@@ -109,7 +109,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
         model: 'gemini-3.8-flash',
         errorMessage: 'fetch failed',
       });
-      expect(networkErr).toBe('an outside AI service not reachable');
+      expect(networkErr).toBe('The outside AI service not reachable');
 
       const otherErr = formatSelfTestStatus({
         ok: false,
@@ -117,7 +117,7 @@ describe('Step 7b: Duplicates, Dialog Accessibility, and AI Status Wording', () 
         model: 'gemini-3.8-flash',
         errorMessage: 'Service unavailable',
       });
-      expect(otherErr).toBe('an outside AI service error (HTTP 503)');
+      expect(otherErr).toBe('The outside AI service error (HTTP 503)');
       expect(otherErr.toLowerCase()).not.toContain('not reachable');
     });
 
