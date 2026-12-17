@@ -16,6 +16,7 @@ import {
   AttackConfig,
   AttackType,
   ServiceGraphData,
+  ServiceNode,
 } from '../types/graph';
 import { computeCascade, rankBundles } from '../engine/cascade';
 import { DEFAULT_PROFILE_SETTINGS, applyProfileToGraph } from '../engine/profileGraph';
@@ -29,6 +30,19 @@ import {
 import { computeBestGameMoves } from '../utils/gameBestMoves';
 
 export { type GamePickRecord } from '../utils/gameQuiz';
+
+export function buildGameAttackConfig(
+  type: AttackType,
+  nodes: readonly ServiceNode[]
+): AttackConfig {
+  if (type === 'password_leaked') {
+    const selectableNodes = nodes.filter(
+      (n) => n.id !== 'phone_number' && n.id !== 'primary_email'
+    );
+    return buildDefaultPasswordLeakedConfig(selectableNodes);
+  }
+  return { type };
+}
 
 export const QUICK_DEMO_PRESET_IDS = [
   'whatsapp',
@@ -289,10 +303,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
 
   const gameAttack: AttackConfig | null = useMemo(() => {
     if (!selectedAttackType) return null;
-    if (selectedAttackType === 'password_leaked') {
-      return buildDefaultPasswordLeakedConfig(quickDemoGraph.nodes);
-    }
-    return { type: selectedAttackType };
+    return buildGameAttackConfig(selectedAttackType, quickDemoGraph.nodes);
   }, [selectedAttackType, quickDemoGraph.nodes]);
 
   const baselineCascade = useMemo(() => {
@@ -359,10 +370,7 @@ export const DefendTheChainGame: React.FC<DefendTheChainGameProps> = ({
   };
 
   const handleChooseAttack = (type: AttackType) => {
-    const nextAtk: AttackConfig =
-      type === 'password_leaked'
-        ? buildDefaultPasswordLeakedConfig(quickDemoGraph.nodes)
-        : { type };
+    const nextAtk = buildGameAttackConfig(type, quickDemoGraph.nodes);
     const base = computeCascade(quickDemoGraph, nextAtk, new Set());
     const tippedIds = base.fallen.filter((id) => id !== 'phone_number');
 

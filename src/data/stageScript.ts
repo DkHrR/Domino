@@ -140,6 +140,10 @@ export function formatVictimNotificationLine(displayName: string): string {
   return `${displayName}: sign-in on another device`;
 }
 
+export function formatVictimRewoundLine(displayName: string): string {
+  return `${displayName}: extra check needed, not reached in this model`;
+}
+
 export function formatExtraCheckLine(displayName: string): string {
   return `Extra check needed on ${displayName} (simulated)`;
 }

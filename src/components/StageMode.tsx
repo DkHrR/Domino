@@ -29,6 +29,7 @@ import {
   formatExtraCheckLine,
   formatFakeClock,
   formatVictimNotificationLine,
+  formatVictimRewoundLine,
   getFallOrderIds,
   getFallSchedule,
   getRingtoneSchedule,
@@ -118,6 +119,23 @@ export const StageMode: React.FC<StageModeProps> = ({
   const [rewoundIds, setRewoundIds] = useState<string[]>([]);
   const [rewindDone, setRewindDone] = useState(false);
   const [warningOpen, setWarningOpen] = useState(false);
+  const [isDesktopLayout, setIsDesktopLayout] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopLayout(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    return undefined;
+  }, []);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeNodesRef = useRef<OscillatorNode[]>([]);
@@ -574,25 +592,35 @@ export const StageMode: React.FC<StageModeProps> = ({
 
   useEffect(() => {
     if (!showQrBlock) return;
+    if (outcome === 'risky' && isDesktopLayout) return;
     const rafId = window.requestAnimationFrame(() => {
       if (qrBlockRef.current && typeof qrBlockRef.current.scrollIntoView === 'function') {
         qrBlockRef.current.scrollIntoView({ block: 'center' });
       }
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [showQrBlock]);
+  }, [showQrBlock, outcome, isDesktopLayout]);
 
-  const renderTakeHomeQr = () => {
+  const renderTakeHomeQr = (layout: 'row' | 'stacked' = 'row') => {
     if (!qrUrl) return null;
+    const isStacked = layout === 'stacked';
     return (
       <div
         ref={qrBlockRef}
         data-stage-qr-block="true"
-        className="rounded-2xl border border-white/20 bg-white/10 p-5 flex flex-col sm:flex-row items-center gap-5"
+        className={
+          isStacked
+            ? 'rounded-2xl border border-white/20 bg-white/10 p-4 flex flex-col items-center gap-3 text-center'
+            : 'rounded-2xl border border-white/20 bg-white/10 p-5 flex flex-col sm:flex-row items-center gap-5'
+        }
       >
         <div
           data-stage-qr-box="true"
-          className="inline-block bg-[#FFFFFF] p-3 rounded-xl shrink-0"
+          className={
+            isStacked
+              ? 'inline-block bg-[#FFFFFF] p-2.5 rounded-xl shrink-0'
+              : 'inline-block bg-[#FFFFFF] p-3 rounded-xl shrink-0'
+          }
         >
           <QRCodeSVG
             value={qrUrl}
@@ -601,10 +629,14 @@ export const StageMode: React.FC<StageModeProps> = ({
             bgColor="#FFFFFF"
             fgColor="#000000"
             marginSize={4}
-            className="w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] block"
+            className={
+              isStacked
+                ? 'w-[208px] h-[208px] block'
+                : 'w-[184px] h-[184px] sm:w-[220px] sm:h-[220px] block'
+            }
           />
         </div>
-        <div className="space-y-2 text-center sm:text-left">
+        <div className={isStacked ? 'space-y-1.5 text-center' : 'space-y-2 text-center sm:text-left'}>
           <h2 className="text-lg sm:text-xl font-display font-bold text-[#FAF7F2]">
             Take your card with you
           </h2>
@@ -622,7 +654,7 @@ export const StageMode: React.FC<StageModeProps> = ({
   return (
     <div
       data-stage-mode="true"
-      className="min-h-screen bg-[#0D212B] text-[#FAF7F2] flex flex-col justify-between p-4 sm:p-8"
+      className="min-h-screen bg-[#0D212B] text-[#FAF7F2] flex flex-col justify-between p-4 sm:p-6 lg:py-5 lg:px-8"
     >
       {/* Top bar: SIMULATION badge + Sound toggle (when ringing/theatre) + Exit button */}
       <header className="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -917,46 +949,50 @@ export const StageMode: React.FC<StageModeProps> = ({
                 </div>
               </div>
 
-              {/* 2. Log Panel */}
-              <div
-                data-stage-panel="log"
-                className="rounded-2xl border border-white/20 bg-[#07151C] p-4 space-y-3"
-              >
-                <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
-                  <h2 className="font-display font-bold text-base text-white">
-                    What the attacker sees (simulated)
-                  </h2>
+              {/* 2. Middle Column: QR card on desktop after rewind, otherwise Attacker Log */}
+              {isDesktopLayout && appliedBundle && rewindDone ? (
+                renderTakeHomeQr('stacked')
+              ) : (
+                <div
+                  data-stage-panel="log"
+                  className="rounded-2xl border border-white/20 bg-[#07151C] p-4 space-y-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
+                    <h2 className="font-display font-bold text-base text-white">
+                      What the attacker sees (simulated)
+                    </h2>
+                  </div>
+                  <ul data-stage-attacker-log="true" className="space-y-1.5 text-sm text-[#E2EEF3]">
+                    {STAGE_SIM_SWAP_OPENING_LOGS.map((line, idx) => (
+                      <li key={`open-${idx}`} className="leading-relaxed">
+                        <span className="font-numeric text-[#7DD3FC] mr-1.5">
+                          {formatFakeClock(idx)}
+                        </span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                    {fallenTileIds.map((id, idx) => (
+                      <li key={`fall-${id}`} className="leading-relaxed text-[#FCA5A5]">
+                        <span className="font-numeric text-[#7DD3FC] mr-1.5">
+                          {formatFakeClock(STAGE_SIM_SWAP_OPENING_LOGS.length + idx)}
+                        </span>
+                        <span>{formatAttackerReachedLine(accountNameById.get(id) ?? id)}</span>
+                      </li>
+                    ))}
+                    {rewoundIds.map((id, idx) => (
+                      <li key={`rise-${id}`} className="leading-relaxed text-[#86EFAC]">
+                        <span className="font-numeric text-[#7DD3FC] mr-1.5">
+                          {formatFakeClock(
+                            STAGE_SIM_SWAP_OPENING_LOGS.length + fallenTileIds.length + idx
+                          )}
+                        </span>
+                        <span>{formatExtraCheckLine(accountNameById.get(id) ?? id)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul data-stage-attacker-log="true" className="space-y-1.5 text-sm text-[#E2EEF3]">
-                  {STAGE_SIM_SWAP_OPENING_LOGS.map((line, idx) => (
-                    <li key={`open-${idx}`} className="leading-relaxed">
-                      <span className="font-numeric text-[#7DD3FC] mr-1.5">
-                        {formatFakeClock(idx)}
-                      </span>
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                  {fallenTileIds.map((id, idx) => (
-                    <li key={`fall-${id}`} className="leading-relaxed text-[#FCA5A5]">
-                      <span className="font-numeric text-[#7DD3FC] mr-1.5">
-                        {formatFakeClock(STAGE_SIM_SWAP_OPENING_LOGS.length + idx)}
-                      </span>
-                      <span>{formatAttackerReachedLine(accountNameById.get(id) ?? id)}</span>
-                    </li>
-                  ))}
-                  {rewoundIds.map((id, idx) => (
-                    <li key={`rise-${id}`} className="leading-relaxed text-[#86EFAC]">
-                      <span className="font-numeric text-[#7DD3FC] mr-1.5">
-                        {formatFakeClock(
-                          STAGE_SIM_SWAP_OPENING_LOGS.length + fallenTileIds.length + idx
-                        )}
-                      </span>
-                      <span>{formatExtraCheckLine(accountNameById.get(id) ?? id)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              )}
 
               {/* 3. Notifications Panel */}
               <div
@@ -973,14 +1009,20 @@ export const StageMode: React.FC<StageModeProps> = ({
                   <p className="text-sm text-[#C9D8DF]">No sign-in alerts yet.</p>
                 ) : (
                   <ul data-stage-victim-alerts="true" className="space-y-2 text-sm text-white">
-                    {fallenTileIds.map((id) => (
-                      <li
-                        key={`notif-${id}`}
-                        className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 leading-snug"
-                      >
-                        {formatVictimNotificationLine(accountNameById.get(id) ?? id)}
-                      </li>
-                    ))}
+                    {fallenTileIds.map((id) => {
+                      const name = accountNameById.get(id) ?? id;
+                      const isStillExposed = currentlyExposedTileSet.has(id);
+                      return (
+                        <li
+                          key={`notif-${id}`}
+                          className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 leading-snug"
+                        >
+                          {isStillExposed
+                            ? formatVictimNotificationLine(name)
+                            : formatVictimRewoundLine(name)}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -1028,7 +1070,7 @@ export const StageMode: React.FC<StageModeProps> = ({
               </div>
             )}
 
-            {appliedBundle && rewindDone && renderTakeHomeQr()}
+            {!isDesktopLayout && appliedBundle && rewindDone && renderTakeHomeQr('row')}
           </section>
         )}
       </main>
