@@ -114,7 +114,7 @@ export async function checkEmailBreach(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: trimmed, confirmOwn: true }),
-      signal: AbortSignal.timeout(8500),
+      signal: AbortSignal.timeout(30000),
     });
 
     const ct = res.headers.get('content-type') || '';

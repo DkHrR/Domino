@@ -213,91 +213,129 @@ export function createBreachRouter({
     }
 
     const endpoint = `${xposedOrNotBaseUrl}/v1/breach-analytics?email=${encodeURIComponent(candidate)}`;
-    try {
-      const response = await fetch(endpoint, {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': 'Domino-teaching-tool',
-        },
-        signal: AbortSignal.timeout(8000),
-      });
-
-      if (response.status === 404) {
-        return res.json({
-          found: false,
-          breachCount: 0,
-          breaches: [],
-          pasteCount: 0,
-          riskScore: null,
-          riskLabel: null,
-        });
-      }
-      if (response.status === 429) {
-        return res.status(429).json({
-          error: 'Too many checks right now. Please try again later.',
-        });
-      }
-      if (response.status === 400) {
-        return res.status(400).json({
-          error: 'Please enter a valid address.',
-        });
-      }
-      if (!response.ok) {
-        console.warn(`[XPOSEDORNOT NON-200 ${response.status}]`);
-        return res.status(502).json({
-          error: 'Breach check service is temporarily unavailable.',
-        });
-      }
-
-      const rawData = await response.json();
-      const rawBreaches = Array.isArray(rawData?.ExposedBreaches?.breaches_details)
-        ? rawData.ExposedBreaches.breaches_details
-        : [];
-      const sorted = [...rawBreaches].sort((a, b) =>
-        String(b?.xposed_date || '').localeCompare(String(a?.xposed_date || ''))
-      );
-      const breaches = sorted.map((b) => ({
-        company: String(b?.breach || b?.domain || 'Unknown service'),
-        date: String(b?.xposed_date || 'Unknown'),
-        dataExposed:
-          typeof b?.xposed_data === 'string'
-            ? b.xposed_data
-                .split(';')
-                .map((item) => item.trim())
-                .filter(Boolean)
-            : [],
-      }));
-
-      const pasteRaw = Number(rawData?.PastesSummary?.cnt ?? 0);
-      const pasteCount = Number.isFinite(pasteRaw) && pasteRaw >= 0 ? pasteRaw : 0;
-
-      const riskEntry = Array.isArray(rawData?.BreachMetrics?.risk)
-        ? rawData.BreachMetrics.risk[0]
-        : null;
-      const riskScore =
-        riskEntry && typeof riskEntry.risk_score === 'number' && Number.isFinite(riskEntry.risk_score)
-          ? riskEntry.risk_score
-          : null;
-      const riskLabel =
-        riskEntry && typeof riskEntry.risk_label === 'string' && riskEntry.risk_label.trim()
-          ? riskEntry.risk_label.trim()
-          : null;
-
-      return res.json({
-        found: rawBreaches.length > 0 || pasteCount > 0,
-        breachCount: rawBreaches.length,
-        breaches,
-        pasteCount,
-        riskScore,
-        riskLabel,
-      });
-    } catch {
-      console.warn('[XPOSEDORNOT BREACH-CHECK ERROR]');
-      return res.status(502).json({
+    const unavailableResponse = () =>
+      res.status(502).json({
         error: 'Breach check service is temporarily unavailable.',
       });
+
+    let response = null;
+    let lastErrorKind = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': 'Domino-teaching-tool',
+          },
+          signal: AbortSignal.timeout(12000),
+        });
+        lastErrorKind = null;
+        if (response.status >= 500 && response.status <= 599 && attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          continue;
+        }
+        break;
+      } catch (err) {
+        response = null;
+        const errName = err && typeof err === 'object' && 'name' in err ? err.name : '';
+        lastErrorKind = errName === 'TimeoutError' || errName === 'AbortError' ? 'timeout' : 'network';
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          continue;
+        }
+      }
     }
+
+    if (!response) {
+      console.warn(`[XPOSEDORNOT FAIL kind=${lastErrorKind || 'network'}]`);
+      return unavailableResponse();
+    }
+
+    if (response.status === 404) {
+      return res.json({
+        found: false,
+        breachCount: 0,
+        breaches: [],
+        pasteCount: 0,
+        riskScore: null,
+        riskLabel: null,
+      });
+    }
+    if (response.status === 429) {
+      return res.status(429).json({
+        error: 'Too many checks right now. Please try again later.',
+      });
+    }
+    if (response.status === 400) {
+      return res.status(400).json({
+        error: 'Please enter a valid address.',
+      });
+    }
+    if (!response.ok) {
+      console.warn(`[XPOSEDORNOT FAIL kind=status status=${response.status}]`);
+      return unavailableResponse();
+    }
+
+    let rawData;
+    try {
+      rawData = await response.json();
+    } catch {
+      console.warn('[XPOSEDORNOT FAIL kind=badjson]');
+      return unavailableResponse();
+    }
+
+    const hasExpectedShape =
+      rawData !== null &&
+      typeof rawData === 'object' &&
+      !Array.isArray(rawData) &&
+      ('ExposedBreaches' in rawData || 'BreachesSummary' in rawData || 'PastesSummary' in rawData);
+    if (!hasExpectedShape) {
+      console.warn('[XPOSEDORNOT FAIL kind=unexpected-shape]');
+      return unavailableResponse();
+    }
+
+    const rawBreaches = Array.isArray(rawData?.ExposedBreaches?.breaches_details)
+      ? rawData.ExposedBreaches.breaches_details
+      : [];
+    const sorted = [...rawBreaches].sort((a, b) =>
+      String(b?.xposed_date || '').localeCompare(String(a?.xposed_date || ''))
+    );
+    const breaches = sorted.map((b) => ({
+      company: String(b?.breach || b?.domain || 'Unknown service'),
+      date: String(b?.xposed_date || 'Unknown'),
+      dataExposed:
+        typeof b?.xposed_data === 'string'
+          ? b.xposed_data
+              .split(';')
+              .map((item) => item.trim())
+              .filter(Boolean)
+          : [],
+    }));
+
+    const pasteRaw = Number(rawData?.PastesSummary?.cnt ?? 0);
+    const pasteCount = Number.isFinite(pasteRaw) && pasteRaw >= 0 ? pasteRaw : 0;
+
+    const riskEntry = Array.isArray(rawData?.BreachMetrics?.risk)
+      ? rawData.BreachMetrics.risk[0]
+      : null;
+    const riskScore =
+      riskEntry && typeof riskEntry.risk_score === 'number' && Number.isFinite(riskEntry.risk_score)
+        ? riskEntry.risk_score
+        : null;
+    const riskLabel =
+      riskEntry && typeof riskEntry.risk_label === 'string' && riskEntry.risk_label.trim()
+        ? riskEntry.risk_label.trim()
+        : null;
+
+    return res.json({
+      found: rawBreaches.length > 0 || pasteCount > 0,
+      breachCount: rawBreaches.length,
+      breaches,
+      pasteCount,
+      riskScore,
+      riskLabel,
+    });
   });
 
   return router;
