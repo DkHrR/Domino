@@ -35,7 +35,7 @@ export const MessageChecker: React.FC<MessageCheckerProps> = ({ onOpenStory }) =
     <section
       data-message-checker="true"
       aria-label="Message checker"
-      className="coach-card p-4 bg-white border-[#E6DFD5] space-y-3"
+      className="coach-card p-4 bg-[#FAF3E6] border-[#E6DFD5] space-y-3"
     >
       <div className="flex items-center gap-2">
         <ShieldAlert className="w-4 h-4 text-[#0F6E8C] shrink-0" aria-hidden="true" />
@@ -90,7 +90,7 @@ export const MessageChecker: React.FC<MessageCheckerProps> = ({ onOpenStory }) =
         <div
           data-message-checker-result="true"
           role="status"
-          className="rounded-xl border border-[#E6DFD5] bg-[#FAF7F2] p-3 space-y-2.5 text-sm text-[#1B2540]"
+          className="rounded-xl border border-[#E6DFD5] bg-[#F5ECDC] p-3 space-y-2.5 text-sm text-[#1B2540]"
         >
           {result.isEmpty ? (
             <p className="font-semibold text-[#4B5568]">

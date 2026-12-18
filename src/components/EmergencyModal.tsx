@@ -152,12 +152,12 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
         aria-modal="true"
         aria-labelledby="emergency-modal-title"
         tabIndex={-1}
-        className="emergency-modal-panel relative w-full max-w-4xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#FAF7F2] text-[#1B2540] shadow-xl overflow-hidden outline-none print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none print:w-full print:max-h-none print:block print:overflow-visible"
+        className="emergency-modal-panel relative w-full max-w-4xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#F3E8D8] text-[#1B2540] shadow-xl overflow-hidden outline-none print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none print:w-full print:max-h-none print:block print:overflow-visible"
       >
         {/* Modal Toolbar (hidden in print) */}
         <div
           data-emergency-header="true"
-          className="p-4 sm:p-5 border-b border-[#E6DFD5] flex flex-wrap items-center justify-between gap-2 shrink-0 no-print bg-white"
+          className="p-4 sm:p-5 border-b border-[#E6DFD5] flex flex-wrap items-center justify-between gap-2 shrink-0 no-print bg-[#FAF3E6]"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#FEF0EE] border border-[#F2B5AE] flex items-center justify-center text-[#9E2118] shrink-0">
@@ -185,7 +185,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-[#1B2540] border border-[#D3C9BC] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-[#1B2540] border border-[#D3C9BC] hover:bg-[#F5ECDC] transition-colors cursor-pointer"
               aria-label="Close emergency card"
             >
               <X className="w-4 h-4 shrink-0" />

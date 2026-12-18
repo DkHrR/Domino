@@ -7,10 +7,10 @@
    ========================================================================== */
 
 :root {
-  --bg-page: #FAF7F2;
-  --bg-card: #FFFFFF;
-  --bg-subtle: #F3EFE8;
-  --bg-hover: #F7F4EE;
+  --bg-page: #F3E8D8;
+  --bg-card: #FAF3E6;
+  --bg-subtle: #EDE1CF;
+  --bg-hover: #F5ECDC;
 
   --text-navy: #1B2540;
   --text-muted: #4B5568;
@@ -91,7 +91,7 @@
     font-size: 16px;
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230F6E8C' stroke-opacity='0.055' stroke-width='1.1'%3E%3Crect x='10' y='8' width='12' height='22' rx='3'/%3E%3Cline x1='12' y1='19' x2='20' y2='19'/%3E%3Ccircle cx='16' cy='13.5' r='1.2' fill='%230F6E8C' fill-opacity='0.055'/%3E%3Ccircle cx='16' cy='24.5' r='1.2' fill='%230F6E8C' fill-opacity='0.055'/%3E%3Crect x='42' y='34' width='12' height='22' rx='3' transform='rotate(12 48 45)'/%3E%3Cline x1='44' y1='45' x2='52' y2='45' transform='rotate(12 48 45)'/%3E%3C/g%3E%3C/svg%3E"),
-      linear-gradient(180deg, #FDFBF7 0%, #FAF7F2 55%, #F3ECE2 100%);
+      linear-gradient(180deg, #F6EDE0 0%, #F3E8D8 55%, #EDE0CE 100%);
     background-size: 64px 64px, 100% 100%;
     background-attachment: scroll;
   }
@@ -117,7 +117,7 @@
 
 /* 16px Rounded Coach Cards with soft layered shadows */
 .coach-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FDFBF8 100%);
+  background: linear-gradient(180deg, #FAF3E6 0%, #F6ECDC 100%);
   border: 1px solid var(--border-card);
   border-radius: 16px;
   box-shadow: var(--shadow-card);
@@ -158,7 +158,7 @@ select:focus-visible,
   position: fixed;
   z-index: 100;
   max-width: 340px;
-  background: #FFFFFF;
+  background: #FAF3E6;
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   padding: 12px 14px;

@@ -96,10 +96,10 @@ export const MethodologyModal: React.FC<MethodologyModalProps> = ({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-3xl max-h-[calc(100dvh-32px)] flex flex-col bg-white rounded-2xl border border-[#D3C9BC] shadow-2xl overflow-hidden text-[#1B2540]"
+        className="w-full max-w-3xl max-h-[calc(100dvh-32px)] flex flex-col bg-[#FAF3E6] rounded-2xl border border-[#D3C9BC] shadow-2xl overflow-hidden text-[#1B2540]"
       >
         {/* Fixed Header */}
-        <div className="shrink-0 bg-white border-b border-[#E6DFD5] px-5 py-4 flex items-center justify-between gap-3">
+        <div className="shrink-0 bg-[#FAF3E6] border-b border-[#E6DFD5] px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#E8F4F8] border border-[#A8D4E2] flex items-center justify-center text-[#0F6E8C] shrink-0">
               <BookOpen className="w-5 h-5" />
@@ -221,7 +221,7 @@ export const MethodologyModal: React.FC<MethodologyModalProps> = ({
                   <div
                     key={item.id}
                     data-methodology-service={item.id}
-                    className="rounded-xl border border-[#E6DFD5] bg-white overflow-hidden"
+                    className="rounded-xl border border-[#E6DFD5] bg-[#FAF3E6] overflow-hidden"
                   >
                     <button
                       type="button"
@@ -240,7 +240,7 @@ export const MethodologyModal: React.FC<MethodologyModalProps> = ({
                     </button>
 
                     {isExpanded && (
-                      <div className="px-4 pb-4 pt-2 border-t border-[#E6DFD5] bg-[#FAF7F2]/60 space-y-2.5 text-sm">
+                      <div className="px-4 pb-4 pt-2 border-t border-[#E6DFD5] bg-[#F5ECDC]/70 space-y-2.5 text-sm">
                         <div>
                           <div className="font-bold text-[#14633E]">Confirmed</div>
                           {item.resolved.confirmed.length > 0 ? (

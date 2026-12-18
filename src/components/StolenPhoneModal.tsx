@@ -160,10 +160,10 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
         aria-labelledby="stolen-phone-modal-title"
         data-stolen-phone-modal="true"
         tabIndex={-1}
-        className="emergency-modal-panel relative w-full max-w-2xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#FAF7F2] text-[#1B2540] shadow-xl overflow-hidden outline-none"
+        className="emergency-modal-panel relative w-full max-w-2xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#F3E8D8] text-[#1B2540] shadow-xl overflow-hidden outline-none"
       >
         {/* Fixed Header (always visible while body scrolls) */}
-        <div className="p-4 sm:p-5 border-b border-[#E6DFD5] flex items-center justify-between gap-2 shrink-0 bg-white">
+        <div className="p-4 sm:p-5 border-b border-[#E6DFD5] flex items-center justify-between gap-2 shrink-0 bg-[#FAF3E6]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#FEF0EE] border border-[#F2B5AE] flex items-center justify-center text-[#9E2118] shrink-0">
               <Smartphone className="w-5 h-5" />
@@ -200,7 +200,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4"
         >
           {/* A) Find it from a computer, now */}
-          <section className="coach-card p-4 space-y-3 bg-white">
+          <section className="coach-card p-4 space-y-3 bg-[#FAF3E6]">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-[#0F6E8C] shrink-0" />
               <h3 className="font-display font-bold text-base text-[#1B2540]">
@@ -209,7 +209,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl border border-[#E6DFD5] bg-[#FAF7F2] p-3.5 space-y-2.5 flex flex-col justify-between">
+              <div className="rounded-xl border border-[#E6DFD5] bg-[#F5ECDC] p-3.5 space-y-2.5 flex flex-col justify-between">
                 <div className="space-y-1.5">
                   <div className="font-display font-bold text-[#1B2540]">Android phones</div>
                   <p className="text-sm text-[#4B5568] leading-relaxed">
@@ -227,7 +227,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
                 </a>
               </div>
 
-              <div className="rounded-xl border border-[#E6DFD5] bg-[#FAF7F2] p-3.5 space-y-2.5 flex flex-col justify-between">
+              <div className="rounded-xl border border-[#E6DFD5] bg-[#F5ECDC] p-3.5 space-y-2.5 flex flex-col justify-between">
                 <div className="space-y-1.5">
                   <div className="font-display font-bold text-[#1B2540]">iPhone (Apple)</div>
                   <p className="text-sm text-[#4B5568] leading-relaxed">
@@ -248,7 +248,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
           </section>
 
           {/* B) Do this today, before any phone is lost */}
-          <section className="coach-card p-4 space-y-3 bg-white">
+          <section className="coach-card p-4 space-y-3 bg-[#FAF3E6]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckSquare className="w-4 h-4 text-[#0F6E8C] shrink-0" />
@@ -269,7 +269,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
                 const isChecked = Boolean(checkedPrepIds[item.id]);
                 return (
                   <li key={item.id}>
-                    <label className="flex items-center gap-3 rounded-xl border border-[#E6DFD5] bg-[#FAF7F2] px-3 py-2.5 cursor-pointer hover:bg-[#F3ECE1] transition-colors">
+                    <label className="flex items-center gap-3 rounded-xl border border-[#E6DFD5] bg-[#F5ECDC] px-3 py-2.5 cursor-pointer hover:bg-[#EDE1CF] transition-colors">
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -291,7 +291,7 @@ export const StolenPhoneModal: React.FC<StolenPhoneModalProps> = ({
           </section>
 
           {/* C) Real containment steps */}
-          <section className="coach-card p-4 space-y-3 bg-white">
+          <section className="coach-card p-4 space-y-3 bg-[#FAF3E6]">
             <h3 className="font-display font-bold text-base text-[#1B2540]">
               Block your SIM, handset, and accounts
             </h3>

@@ -107,7 +107,7 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
           role="dialog"
           aria-modal="false"
           aria-label={title ? `Check details for ${title}` : `Verification details: ${resolved.label}`}
-          className="fixed sm:absolute z-50 left-3 right-3 sm:left-auto sm:right-0 mt-1.5 sm:w-80 md:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[#D3C9BC] bg-white p-4 shadow-xl text-left text-sm text-[#1B2540] space-y-3"
+          className="fixed sm:absolute z-50 left-3 right-3 sm:left-auto sm:right-0 mt-1.5 sm:w-80 md:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[#D3C9BC] bg-[#FAF3E6] p-4 shadow-xl text-left text-sm text-[#1B2540] space-y-3"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-2 border-b border-[#E6DFD5] pb-2">

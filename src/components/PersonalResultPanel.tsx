@@ -131,7 +131,7 @@ export const PersonalResultPanel: React.FC<PersonalResultPanelProps> = ({
             <div
               key={q.id}
               data-personal-question={q.id}
-              className="p-3 rounded-xl border border-[#E6DFD5] bg-[#FAF7F2]/60 space-y-2"
+              className="p-3 rounded-xl border border-[#E6DFD5] bg-[#F5ECDC]/70 space-y-2"
             >
               <p className="text-sm font-semibold text-[#1B2540]">
                 {idx + 1}. {q.prompt}

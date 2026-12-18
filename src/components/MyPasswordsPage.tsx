@@ -1036,7 +1036,7 @@ export const MyPasswordsPage: React.FC<MyPasswordsPageProps> = ({
                       </div>
                     </div>
 
-                    <div className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E6DFD5] text-sm text-[#1B2540] font-semibold break-all">
+                    <div className="px-3 py-2 rounded-xl bg-[#F5ECDC] border border-[#E6DFD5] text-sm text-[#1B2540] font-semibold break-all">
                       {isRevealed ? entry.password : '••••••••••••'}
                     </div>
 
@@ -1048,7 +1048,7 @@ export const MyPasswordsPage: React.FC<MyPasswordsPageProps> = ({
                             ? 'bg-[#FEF0EE] border-[#F2B5AE] text-[#9E2118]'
                             : entry.checkStatus === 'not-found'
                             ? 'bg-[#EAF7F0] border-[#9CD9BA] text-[#14633E]'
-                            : 'bg-[#FAF7F2] border-[#E6DFD5] text-[#4B5568]'
+                            : 'bg-[#F5ECDC] border-[#E6DFD5] text-[#4B5568]'
                         }`}
                       >
                         {entry.checkStatus === 'found' ? (

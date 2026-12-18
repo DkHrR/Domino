@@ -141,7 +141,7 @@ export const PlainResultBlock: React.FC<PlainResultBlockProps> = ({
   return (
     <div
       data-plain-result-block="true"
-      className="coach-card px-3.5 py-2 space-y-1 bg-white border-[#E6DFD5]"
+      className="coach-card px-3.5 py-2 space-y-1 bg-[#FAF3E6] border-[#E6DFD5]"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-display font-bold text-base text-[#1B2540] leading-tight flex items-center gap-2">

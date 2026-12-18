@@ -668,7 +668,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   return (
     <div ref={containerRef} className="coach-card relative w-full overflow-hidden">
       {/* Header & Legend with Icons + Text Labels */}
-      <div className="px-4 py-1.5 border-b border-[#E6DFD5] bg-[#FAF7F2]/70 space-y-0.5">
+      <div className="px-4 py-1.5 border-b border-[#E6DFD5] bg-[#FAF3E6] space-y-0.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
@@ -746,7 +746,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
               updateScrollState();
             }
           }}
-          className="w-full overflow-x-auto overflow-y-hidden px-2 py-2 sm:px-2 sm:py-2 min-h-[280px] bg-[#FAF7F2]/40 focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]/40"
+          className="w-full overflow-x-auto overflow-y-hidden px-2 py-2 sm:px-2 sm:py-2 min-h-[280px] bg-[#FAF3E6]/60 focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]/40"
         >
         <svg
           ref={svgRef}
@@ -1010,14 +1010,14 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           <div
             data-graph-fade-left="true"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#FAF7F2] to-transparent"
+            className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#FAF3E6] to-transparent"
           />
         )}
         {scrollState.canScrollRight && (
           <div
             data-graph-fade-right="true"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#FAF7F2] to-transparent"
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#FAF3E6] to-transparent"
           />
         )}
       </div>

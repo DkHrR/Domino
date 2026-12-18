@@ -257,7 +257,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
         </div>
 
         {activeBundles.length === 0 ? (
-          <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD5] text-sm text-[#4B5568] text-center">
+          <div className="p-3 rounded-xl bg-[#FAF3E6] border border-[#E6DFD5] text-sm text-[#4B5568] text-center">
             No more bundles in this model's list reduce exposure for this scenario.
           </div>
         ) : (
@@ -280,7 +280,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   className={`coach-btn p-3 border text-left flex flex-col justify-between transition-all duration-250 motion-reduce:transition-none cursor-pointer ${
                     allActive
                       ? 'border-[#0F6E8C] bg-[#E8F4F8] shadow-sm'
-                      : 'border-[#E6DFD5] bg-[#FAF7F2] hover:border-[#0F6E8C] hover:bg-white'
+                      : 'border-[#E6DFD5] bg-[#F5ECDC] hover:border-[#0F6E8C] hover:bg-[#FAF3E6]'
                   }`}
                 >
                   <div>
@@ -401,7 +401,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   className={`p-3.5 rounded-2xl border flex flex-col justify-between transition-colors ${
                     isEnabled
                       ? 'border-[#9CD9BA] bg-[#EAF7F0]/60'
-                      : 'border-[#E6DFD5] bg-[#FAF7F2]'
+                      : 'border-[#E6DFD5] bg-[#FAF3E6]'
                   }`}
                 >
                   <div>
@@ -447,7 +447,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
       <div className="coach-card overflow-hidden settings-panel-container">
         <button
           onClick={() => setShowDetailedToggles(!showDetailedToggles)}
-          className="w-full p-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+          className="w-full p-4 flex items-center justify-between text-left hover:bg-[#F5ECDC] transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <Sliders className="w-5 h-5 text-[#0F6E8C] shrink-0" />
@@ -474,7 +474,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
         </button>
 
         {showDetailedToggles && (
-          <div className="p-4 border-t border-[#E6DFD5] space-y-3 bg-[#FAF7F2]/60">
+          <div className="p-4 border-t border-[#E6DFD5] space-y-3 bg-[#F5ECDC]/70">
             {graph.nodes.some((n) => n.id === 'school_google_account') && (
               <div className="p-3 rounded-xl border border-[#A8D4E2] bg-[#E8F4F8]/50 text-sm text-[#1B2540] font-semibold">
                 School Google Account: Your school admin controls this account&apos;s security.
@@ -517,8 +517,8 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                           isEnabled
                             ? 'border-[#9CD9BA] bg-[#EAF7F0]/50'
                             : isGrouped
-                              ? 'border-[#E6DFD5] bg-[#FAF7F2]/50'
-                              : 'border-[#E6DFD5] bg-white'
+                              ? 'border-[#E6DFD5] bg-[#F5ECDC]/60'
+                              : 'border-[#E6DFD5] bg-[#FAF3E6]'
                         }`}
                       >
                         <div className="flex-1 min-w-0">
@@ -573,7 +573,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                         ) : (
                           <div
                             data-whatsapp-recovery-question="true"
-                            className="p-3 rounded-2xl border border-[#A8D4E2] bg-white space-y-2"
+                            className="p-3 rounded-2xl border border-[#A8D4E2] bg-[#FAF3E6] space-y-2"
                           >
                             <div className="text-sm font-display font-bold text-[#1B2540]">
                               How is WhatsApp two-step verification set up?
@@ -626,7 +626,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   <div
                     key={group.key}
                     data-setting-group={group.serviceName}
-                    className="rounded-2xl border border-[#E6DFD5] bg-white p-3 space-y-3"
+                    className="rounded-2xl border border-[#E6DFD5] bg-[#FAF3E6] p-3 space-y-3"
                   >
                     <h4 className="font-display font-bold text-base text-[#1B2540]">
                       {group.serviceName}

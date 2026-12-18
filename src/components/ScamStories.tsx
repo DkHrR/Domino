@@ -40,7 +40,7 @@ export const ScamStories: React.FC<ScamStoriesProps> = ({
     <section
       data-scam-stories="true"
       aria-label="How did it start?"
-      className="coach-card p-4 bg-white border-[#E6DFD5] space-y-3"
+      className="coach-card p-4 bg-[#FAF3E6] border-[#E6DFD5] space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export const ScamStories: React.FC<ScamStoriesProps> = ({
                 type="button"
                 data-scam-story-btn={story.id}
                 onClick={() => handleOpenStory(story.id)}
-                className="coach-btn text-left px-3.5 py-2.5 text-sm font-bold border border-[#D3C9BC] bg-[#FAF7F2] hover:border-[#0F6E8C] hover:bg-[#E8F4F8]/60 text-[#1B2540] cursor-pointer"
+                className="coach-btn text-left px-3.5 py-2.5 text-sm font-bold border border-[#D3C9BC] bg-[#F5ECDC] hover:border-[#0F6E8C] hover:bg-[#E8F4F8]/60 text-[#1B2540] cursor-pointer"
               >
                 {story.title}
               </button>
@@ -107,7 +107,7 @@ export const ScamStories: React.FC<ScamStoriesProps> = ({
               type="button"
               data-scam-choice="2"
               onClick={() => setShowOtherResponse(true)}
-              className="coach-btn w-full text-left px-3.5 py-2.5 text-sm font-semibold border border-[#D3C9BC] bg-[#FAF7F2] hover:border-[#0F6E8C] text-[#1B2540] cursor-pointer"
+              className="coach-btn w-full text-left px-3.5 py-2.5 text-sm font-semibold border border-[#D3C9BC] bg-[#F5ECDC] hover:border-[#0F6E8C] text-[#1B2540] cursor-pointer"
             >
               {activeStory.choices[1]}
             </button>
