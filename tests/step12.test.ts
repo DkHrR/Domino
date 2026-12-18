@@ -158,7 +158,7 @@ describe('Step 12: Wave removal, Exact privacy wording, and Root tooltips', () =
 
     // Footer with AI Off
     const appHtml = renderToStaticMarkup(React.createElement(App));
-    expect(appHtml).toContain('Runs in your browser. Nothing you choose leaves your device.');
+    expect(appHtml).toContain('Runs in your browser. Nothing you choose leaves your device unless you use an optional online feature (email check, password leak check, AI), which is named when you use it.');
 
     // Footer with AI On (Header + footer parity) & README
     const headerRejectedHtml = renderToStaticMarkup(

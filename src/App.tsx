@@ -951,7 +951,7 @@ export const App: React.FC = () => {
             <span className="font-display font-bold text-[#1B2540]">Domino</span> ·{' '}
             {aiMode
               ? AI_PRIVACY_SENTENCE
-              : 'Runs in your browser. Nothing you choose leaves your device.'}
+              : 'Runs in your browser. Nothing you choose leaves your device unless you use an optional online feature (email check, password leak check, AI), which is named when you use it.'}
           </div>
           <div>
             Verify account steps on each service&apos;s official help portal
