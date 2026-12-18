@@ -562,6 +562,15 @@ export const StageMode: React.FC<StageModeProps> = ({
     return next;
   }, [fallenSet, rewoundSet]);
 
+  const activeCascade = appliedBundle && afterApplyCascade && rewindDone
+    ? afterApplyCascade
+    : initialCascade;
+
+  const partialTileSet = useMemo(
+    () => new Set(activeCascade?.partial ?? []),
+    [activeCascade]
+  );
+
   const accountsTotal =
     afterApplyCascade?.blastRadius.accountsTotal ??
     initialCascade?.blastRadius.accountsTotal ??
@@ -665,7 +674,7 @@ export const StageMode: React.FC<StageModeProps> = ({
           >
             SIMULATION
           </span>
-          {(screen === 'ringing' || (screen === 'result' && outcome === 'risky')) && (
+          {(screen === 'ringing' || screen === 'call' || (screen === 'result' && outcome === 'risky')) && (
             <button
               type="button"
               data-stage-sound-btn="true"
@@ -755,15 +764,22 @@ export const StageMode: React.FC<StageModeProps> = ({
                 Use sample apps
               </button>
 
-              <button
-                type="button"
-                data-stage-start-btn="true"
-                disabled={!canStart}
-                onClick={handleStart}
-                className="min-h-[44px] px-6 py-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] disabled:opacity-45 disabled:cursor-not-allowed text-[#062312] text-base font-bold focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
-              >
-                START
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                {!canStart && (
+                  <p data-stage-start-cue="true" className="text-sm text-[#D7E6EC]">
+                    Pick at least 3 apps, or tap Use sample apps
+                  </p>
+                )}
+                <button
+                  type="button"
+                  data-stage-start-btn="true"
+                  disabled={!canStart}
+                  onClick={handleStart}
+                  className="min-h-[44px] px-6 py-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] disabled:opacity-45 disabled:cursor-not-allowed text-[#062312] text-base font-bold focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
+                >
+                  START
+                </button>
+              </div>
             </div>
             <p className="text-sm text-[#D7E6EC]">
               Presenter: press W to show the SIM signal warning.
@@ -856,15 +872,25 @@ export const StageMode: React.FC<StageModeProps> = ({
             >
               {STAGE_GOOD_CALL_LINE}
             </p>
-            <button
-              type="button"
-              data-stage-run-again="true"
-              onClick={handleRunAgain}
-              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white text-[#0D212B] hover:bg-[#FAF7F2] text-sm sm:text-base font-bold focus-visible:outline-2 focus-visible:outline-[#38BDF8] cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Run again</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-stage-run-again="true"
+                onClick={handleRunAgain}
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white text-[#0D212B] hover:bg-[#FAF7F2] text-sm sm:text-base font-bold focus-visible:outline-2 focus-visible:outline-[#38BDF8] cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Run again</span>
+              </button>
+              <button
+                type="button"
+                data-stage-see-risky-btn="true"
+                onClick={() => setOutcome('risky')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white text-sm sm:text-base font-bold focus-visible:outline-2 focus-visible:outline-[#38BDF8] cursor-pointer"
+              >
+                See what happens if someone shares the code →
+              </button>
+            </div>
             {renderTakeHomeQr()}
           </section>
         )}
@@ -916,13 +942,16 @@ export const StageMode: React.FC<StageModeProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
                   {theatreAccounts.map((acct) => {
                     const isExposed = currentlyExposedTileSet.has(acct.id);
+                    const isPartial = isExposed && partialTileSet.has(acct.id);
                     return (
                       <div
                         key={acct.id}
                         data-stage-tile={acct.id}
-                        data-stage-tile-state={isExposed ? 'exposed' : 'not_reached'}
+                        data-stage-tile-state={isExposed ? (isPartial ? 'partial' : 'exposed') : 'not_reached'}
                         className={`domino-tile rounded-xl border p-3 transition-all duration-300 motion-reduce:transition-none ${
-                          isExposed
+                          isPartial
+                            ? 'domino-tile-partial border-[#F6B45E] bg-[#FFF5E2] text-[#7A4B00]'
+                            : isExposed
                             ? 'domino-tile-exposed border-[#F2B5AE] bg-[#FEF0EE] text-[#841A10]'
                             : 'domino-tile-standing border-[#9CD9BA] bg-[#EAF7F0] text-[#0C472B]'
                         }`}
@@ -931,7 +960,12 @@ export const StageMode: React.FC<StageModeProps> = ({
                           {acct.name}
                         </div>
                         <div className="mt-1.5 flex items-center gap-1 text-sm font-semibold">
-                          {isExposed ? (
+                          {isPartial ? (
+                            <>
+                              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span>PIN is the last barrier</span>
+                            </>
+                          ) : isExposed ? (
                             <>
                               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
                               <span>Exposed</span>
