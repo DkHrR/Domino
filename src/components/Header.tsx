@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Printer,
   LayoutGrid,
   Sparkles,
-  Download,
   X,
   AlertCircle,
   CheckCircle2,
@@ -72,13 +70,13 @@ export const Header: React.FC<HeaderProps> = ({
   totalAvailable,
   activeView,
   onViewChange,
-  onOpenEmergency,
+  onOpenEmergency: _onOpenEmergency,
   onOpenMethodology,
   aiMode,
   onToggleAiMode,
   showAiNotice,
   onDismissAiNotice,
-  onDownloadShareCard,
+  onDownloadShareCard: _onDownloadShareCard,
 }) => {
   const [selfTest, setSelfTest] = useState<SelfTestResult | null>(null);
   const [isTesting, setIsTesting] = useState(false);
@@ -285,27 +283,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Sparkles className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
             <span className="hidden sm:inline">AI: {aiMode ? 'On' : 'Off'}</span>
-          </button>
-
-          {onDownloadShareCard && (
-            <button
-              onClick={onDownloadShareCard}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6DFD5] bg-white hover:border-[#0F6E8C] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
-              title="Download 1080x1080 model summary image"
-            >
-              <Download className="hidden 2xl:inline w-3.5 h-3.5 text-[#0F6E8C]" />
-              <span>Save image</span>
-            </button>
-          )}
-
-          <button
-            onClick={onOpenEmergency}
-            aria-label="Emergency card"
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl border border-[#E6DFD5] bg-white hover:border-[#0F6E8C] text-[#1B2540] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
-            title="Open printable emergency action checklist"
-          >
-            <Printer className="w-3.5 h-3.5 sm:hidden 2xl:inline shrink-0" />
-            <span className="hidden sm:inline">Emergency card</span>
           </button>
         </div>
       </div>
