@@ -55,6 +55,7 @@ describe('F, G, H: WhatsApp UI Clarity, Emergency Copy, and Banned-Phrase Scan C
         whatsappRecovery: 'main_email',
         onChangeWhatsappRecovery: () => {},
         defaultShowDetailed: true,
+        showAdvancedSettings: true,
       })
     );
     expect(htmlOff).toContain('This only matters if two-step verification is on.');
@@ -76,6 +77,7 @@ describe('F, G, H: WhatsApp UI Clarity, Emergency Copy, and Banned-Phrase Scan C
         whatsappRecovery: 'main_email',
         onChangeWhatsappRecovery: () => {},
         defaultShowDetailed: true,
+        showAdvancedSettings: true,
       })
     );
     expect(htmlBothOn).not.toContain('data-whatsapp-recovery-question="true"');

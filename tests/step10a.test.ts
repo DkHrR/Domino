@@ -165,6 +165,7 @@ describe('Step 10a: Honesty UI, Two-Step Labels, G3, and A5 Banned-Phrase Scan',
         whatsappRecovery: 'other_or_none',
         onChangeWhatsappRecovery: () => {},
         defaultShowDetailed: true,
+        showAdvancedSettings: true,
       })
     );
 

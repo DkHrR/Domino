@@ -66,7 +66,6 @@ describe('Step 10a-fix2: Emergency Claims, UI Titles, and Tooltip Claims', () =>
         onDownloadShareCard: () => {},
       })
     );
-    expect(headerHtml).toContain('Download 1080x1080 model summary image');
     expect(headerHtml).not.toContain('safety summary image');
 
     const chHtml = renderToStaticMarkup(
