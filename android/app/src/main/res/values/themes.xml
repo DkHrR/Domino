@@ -4,6 +4,6 @@
         <item name="colorPrimary">#0F6E8C</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="android:statusBarColor">#0F6E8C</item>
-        <item name="android:windowBackground">#FAF7F2</item>
+        <item name="android:windowBackground">#F3E8D8</item>
     </style>
 </resources>

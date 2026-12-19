@@ -9,6 +9,7 @@ object WatchPrefs {
     private const val KEY_HISTORY = "state_change_history"
     private const val KEY_LAST_STATE_PREFIX = "sim_last_service_"
     private const val KEY_LAST_TIME_PREFIX = "sim_last_change_hhmm_"
+    private const val KEY_WATCHING_SINCE_PREFIX = "sim_watching_since_hhmm_"
     private const val KEY_FIND_HUB_CHECKED = "find_hub_checked"
 
     fun isFindHubChecked(context: Context): Boolean {
@@ -67,6 +68,32 @@ object WatchPrefs {
     fun getLastChangeHhMm(context: Context, subscriptionId: Int): String? {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         return prefs.getString("$KEY_LAST_TIME_PREFIX$subscriptionId", null)
+    }
+
+    fun getWatchingSinceHhMm(context: Context, subscriptionId: Int): String? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getString("$KEY_WATCHING_SINCE_PREFIX$subscriptionId", null)
+    }
+
+    fun setWatchingSinceHhMm(context: Context, subscriptionId: Int, timeHhMm: String) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("$KEY_WATCHING_SINCE_PREFIX$subscriptionId", timeHhMm)
+            .apply()
+    }
+
+    fun setInitialSimObservation(
+        context: Context,
+        subscriptionId: Int,
+        inService: Boolean,
+        watchingSinceHhMm: String
+    ) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("$KEY_LAST_STATE_PREFIX$subscriptionId", inService)
+            .putString("$KEY_WATCHING_SINCE_PREFIX$subscriptionId", watchingSinceHhMm)
+            .remove("$KEY_LAST_TIME_PREFIX$subscriptionId")
+            .apply()
     }
 
     fun setLastSimServiceChange(

@@ -288,19 +288,32 @@ class SimWatchService : Service() {
 
             val hasMobileService = effectiveState == ServiceState.STATE_IN_SERVICE
             val prevService = WatchPrefs.getLastServiceState(this, sim.subscriptionId)
+            var watchingSinceHhMm = WatchPrefs.getWatchingSinceHhMm(this, sim.subscriptionId)
             var lastChangeHhMm = WatchPrefs.getLastChangeHhMm(this, sim.subscriptionId)
-            if (prevService == null || prevService != hasMobileService || lastChangeHhMm == null) {
+            if (prevService == null) {
                 val nowHhMm = formatHhMm(System.currentTimeMillis())
-                WatchPrefs.setLastSimServiceChange(this, sim.subscriptionId, hasMobileService, nowHhMm)
-                WatchPrefs.appendStateChange(
-                    this,
-                    StateChangeEntry(
-                        timeHhMm = nowHhMm,
-                        simSlotLabel = sim.slotLabel,
-                        inService = hasMobileService
+                WatchPrefs.setInitialSimObservation(this, sim.subscriptionId, hasMobileService, nowHhMm)
+                watchingSinceHhMm = nowHhMm
+                lastChangeHhMm = null
+            } else {
+                if (watchingSinceHhMm == null) {
+                    val nowHhMm = formatHhMm(System.currentTimeMillis())
+                    WatchPrefs.setWatchingSinceHhMm(this, sim.subscriptionId, nowHhMm)
+                    watchingSinceHhMm = nowHhMm
+                }
+                if (prevService != hasMobileService) {
+                    val nowHhMm = formatHhMm(System.currentTimeMillis())
+                    WatchPrefs.setLastSimServiceChange(this, sim.subscriptionId, hasMobileService, nowHhMm)
+                    WatchPrefs.appendStateChange(
+                        this,
+                        StateChangeEntry(
+                            timeHhMm = nowHhMm,
+                            simSlotLabel = sim.slotLabel,
+                            inService = hasMobileService
+                        )
                     )
-                )
-                lastChangeHhMm = nowHhMm
+                    lastChangeHhMm = nowHhMm
+                }
             }
 
             val eval = tracker.evaluate(
@@ -320,18 +333,24 @@ class SimWatchService : Service() {
                 )
             }
 
+            val changeSuffix = if (lastChangeHhMm != null) {
+                "Watching since $watchingSinceHhMm · Last change: $lastChangeHhMm"
+            } else {
+                "Watching since $watchingSinceHhMm · No change seen since watching started"
+            }
+
             val line = when (eval.status) {
                 SimWatchStatus.AIRPLANE_MODE ->
-                    "${sim.label}: No service (airplane mode on) · last change: $lastChangeHhMm"
+                    "${sim.label}: No service (airplane mode on) · $changeSuffix"
                 SimWatchStatus.IN_SERVICE ->
-                    "${sim.label}: In service · last change: $lastChangeHhMm"
+                    "${sim.label}: In service · $changeSuffix"
                 SimWatchStatus.NO_SERVICE_WAITING -> {
                     val mins = (eval.outageDurationMs / 60_000L).toInt()
                     val secs = ((eval.outageDurationMs % 60_000L) / 1000L).toInt()
-                    "${sim.label}: No service (${mins}m ${secs}s / 10m) · last change: $lastChangeHhMm"
+                    "${sim.label}: No service (${mins}m ${secs}s / 10m) · $changeSuffix"
                 }
                 SimWatchStatus.ALERTED ->
-                    "${sim.label}: No service (10+ min, alert sent) · last change: $lastChangeHhMm"
+                    "${sim.label}: No service (10+ min, alert sent) · $changeSuffix"
                 SimWatchStatus.NO_SIM -> "${sim.label}: Not present"
             }
             summaryLines.add(line)
