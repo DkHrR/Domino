@@ -330,11 +330,10 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                 Only fast action helps for these (<span className="font-numeric">{simSwapFloorAccounts.length}</span> services)
               </h4>
               <p className="text-sm text-[#4B5568] mt-1 leading-relaxed">
-                One mobile SIM controls all of these apps via SMS OTP because our model found no
-                non-SMS protection for them (model estimate, not verified). Once a fraudulent SIM
-                swap is executed, <strong className="text-[#1B2540]">in this model, no setting we know of stops it</strong> —
-                only fast action (blocking the SIM with your telecom operator and contacting your
-                bank before the attacker acts) helps.
+                In this model, one phone number controls these apps and we found no setting that
+                stops a SIM swap once it happens (model estimate, not verified). Only fast action
+                helps: call your phone company about the SIM, then your bank, before the scammer
+                acts.
               </p>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
