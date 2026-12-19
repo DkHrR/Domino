@@ -72,6 +72,7 @@ describe('Step 15e-b: Individual settings UI filter and category-aware password_
           whatsappRecovery: 'other_or_none',
           onChangeWhatsappRecovery: () => {},
           defaultShowDetailed: true,
+          showAdvancedSettings: true,
         })
       );
 

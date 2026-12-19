@@ -54,6 +54,7 @@ interface FixPanelProps {
   onChangeWhatsappRecovery: (mode: WhatsAppRecoveryMode) => void;
   defaultShowDetailed?: boolean;
   prioritizeUniquePasswords?: boolean;
+  showAdvancedSettings?: boolean;
 }
 
 export const FixPanel: React.FC<FixPanelProps> = ({
@@ -70,6 +71,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
   onChangeWhatsappRecovery,
   defaultShowDetailed = false,
   prioritizeUniquePasswords = false,
+  showAdvancedSettings = false,
 }) => {
   const [showDetailedToggles, setShowDetailedToggles] = useState(defaultShowDetailed);
   const [showAllFloorAccounts, setShowAllFloorAccounts] = useState(false);
@@ -444,6 +446,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
       )}
 
       {/* 4. Expandable Individual Settings */}
+      {showAdvancedSettings && (
       <div className="coach-card overflow-hidden settings-panel-container">
         <button
           onClick={() => setShowDetailedToggles(!showDetailedToggles)}
@@ -641,6 +644,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
