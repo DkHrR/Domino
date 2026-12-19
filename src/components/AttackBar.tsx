@@ -221,7 +221,7 @@ export const AttackBar: React.FC<AttackBarProps> = ({
               } border text-left flex items-center gap-2.5 transition-all duration-300 motion-reduce:transition-none cursor-pointer lg:flex-1 ${
                 isActive
                   ? ''
-                  : 'border-[#E6DFD5] bg-[#FAF3E6] hover:border-[#0F6E8C] hover:bg-[#F5ECDC] shadow-sm'
+                  : 'border-[#E6DFD5] bg-[#F7EEDD] hover:border-[#0F6E8C] hover:bg-[#F5ECDC] shadow-sm'
               }`}
             >
               <div
@@ -377,11 +377,11 @@ export const AttackBar: React.FC<AttackBarProps> = ({
                 </div>
 
                 {eligibleServices.length === 1 ? (
-                  <p data-single-eligible-password="true" className="text-sm text-[#4B5568] p-2.5 bg-[#FAF3E6] border border-[#E6DFD5] rounded-xl">
+                  <p data-single-eligible-password="true" className="text-sm text-[#4B5568] p-2.5 bg-[#F7EEDD] border border-[#E6DFD5] rounded-xl">
                     Only one password-based app is selected, so there are no other apps to reuse it on.
                   </p>
                 ) : (
-                  <div className="max-h-32 overflow-y-auto p-2 bg-[#FAF3E6] border border-[#E6DFD5] rounded-xl grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  <div className="max-h-32 overflow-y-auto p-2 bg-[#F7EEDD] border border-[#E6DFD5] rounded-xl grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     {eligibleServices
                       .filter((s) => s.id !== currentAttack.targetServiceId)
                       .map((s) => {

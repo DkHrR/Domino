@@ -152,12 +152,12 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
         aria-modal="true"
         aria-labelledby="emergency-modal-title"
         tabIndex={-1}
-        className="emergency-modal-panel relative w-full max-w-4xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#F3E8D8] text-[#1B2540] shadow-xl overflow-hidden outline-none print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none print:w-full print:max-h-none print:block print:overflow-visible"
+        className="emergency-modal-panel relative w-full max-w-4xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#E6D3B3] text-[#1B2540] shadow-xl overflow-hidden outline-none print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none print:w-full print:max-h-none print:block print:overflow-visible"
       >
         {/* Modal Toolbar (hidden in print) */}
         <div
           data-emergency-header="true"
-          className="p-4 sm:p-5 border-b border-[#E6DFD5] flex flex-wrap items-center justify-between gap-2 shrink-0 no-print bg-[#FAF3E6]"
+          className="p-4 sm:p-5 border-b border-[#E6DFD5] flex flex-wrap items-center justify-between gap-2 shrink-0 no-print bg-[#F7EEDD]"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#FEF0EE] border border-[#F2B5AE] flex items-center justify-center text-[#9E2118] shrink-0">

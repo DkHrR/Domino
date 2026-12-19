@@ -672,8 +672,8 @@ export const AppPicker: React.FC<AppPickerProps> = ({
               }}
               className={`coach-card p-4 flex flex-col justify-between cursor-pointer select-none ${
                 isSelected
-                  ? 'border-[#0F6E8C] bg-[#FAF3E6] ring-1 ring-[#0F6E8C]/20'
-                  : 'border-[#E6DFD5] bg-[#FAF3E6]/85 opacity-85 hover:opacity-100 hover:border-[#D3C9BC]'
+                  ? 'border-[#0F6E8C] bg-[#F7EEDD] ring-1 ring-[#0F6E8C]/20'
+                  : 'border-[#E6DFD5] bg-[#F7EEDD]/85 opacity-85 hover:opacity-100 hover:border-[#D3C9BC]'
               }`}
             >
               <div>
@@ -683,7 +683,7 @@ export const AppPicker: React.FC<AppPickerProps> = ({
                     style={{
                       borderColor: '#E6DFD5',
                       color: meta.color,
-                      backgroundColor: '#FAF3E6',
+                      backgroundColor: '#F7EEDD',
                     }}
                   >
                     {meta.label}

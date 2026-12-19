@@ -35,7 +35,7 @@ export const MessageChecker: React.FC<MessageCheckerProps> = ({ onOpenStory }) =
     <section
       data-message-checker="true"
       aria-label="Message checker"
-      className="coach-card p-4 bg-[#FAF3E6] border-[#E6DFD5] space-y-3"
+      className="coach-card p-4 bg-[#F7EEDD] border-[#E6DFD5] space-y-3"
     >
       <div className="flex items-center gap-2">
         <ShieldAlert className="w-4 h-4 text-[#0F6E8C] shrink-0" aria-hidden="true" />
@@ -59,7 +59,7 @@ export const MessageChecker: React.FC<MessageCheckerProps> = ({ onOpenStory }) =
           maxLength={MAX_MESSAGE_LENGTH}
           rows={3}
           placeholder="Paste an SMS or email text to check for common warning signs..."
-          className="w-full rounded-xl border border-[#D3C9BC] bg-[#FAF7F2] px-3 py-2 text-sm text-[#1B2540] focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]"
+          className="w-full rounded-xl border border-[#D3C9BC] bg-[#F7EEDD] px-3 py-2 text-sm text-[#1B2540] focus:outline-none focus:ring-2 focus:ring-[#0F6E8C]"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2">

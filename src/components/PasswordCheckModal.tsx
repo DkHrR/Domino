@@ -131,10 +131,10 @@ export const PasswordCheckModal: React.FC<PasswordCheckModalProps> = ({
         aria-labelledby="password-modal-title"
         data-password-modal="true"
         tabIndex={-1}
-        className="relative w-full max-w-lg max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#F3E8D8] text-[#1B2540] shadow-xl overflow-hidden outline-none"
+        className="relative w-full max-w-lg max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#E6D3B3] text-[#1B2540] shadow-xl overflow-hidden outline-none"
       >
         {/* Fixed Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E6DFD5] flex items-center justify-between gap-2 shrink-0 bg-[#FAF3E6]">
+        <div className="p-4 sm:p-5 border-b border-[#E6DFD5] flex items-center justify-between gap-2 shrink-0 bg-[#F7EEDD]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#F3E8FF] border border-[#DDD6FE] flex items-center justify-center text-[#6B21A8] shrink-0">
               <KeyRound className="w-5 h-5" />
@@ -157,7 +157,7 @@ export const PasswordCheckModal: React.FC<PasswordCheckModalProps> = ({
 
         {/* Scrollable Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-4">
-          <p className="text-sm text-[#4B5568] bg-[#FAF3E6] border border-[#E6DFD5] rounded-xl p-3 leading-relaxed">
+          <p className="text-sm text-[#4B5568] bg-[#F7EEDD] border border-[#E6DFD5] rounded-xl p-3 leading-relaxed">
             {PASSWORD_DEMO_NOTICE}
           </p>
 

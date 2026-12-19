@@ -174,10 +174,10 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
         aria-labelledby="breach-modal-title"
         data-breach-modal="true"
         tabIndex={-1}
-        className="relative w-full max-w-2xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#F3E8D8] text-[#1B2540] shadow-xl overflow-hidden outline-none"
+        className="relative w-full max-w-2xl max-h-[calc(100dvh-32px)] flex flex-col rounded-2xl border border-[#E6DFD5] bg-[#E6D3B3] text-[#1B2540] shadow-xl overflow-hidden outline-none"
       >
         {/* Fixed Header */}
-        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[#E6DFD5] flex items-start justify-between gap-3 shrink-0 bg-[#FAF3E6]">
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[#E6DFD5] flex items-start justify-between gap-3 shrink-0 bg-[#F7EEDD]">
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] border border-[#A5B4FC] flex items-center justify-center text-[#3730A3] shrink-0 mt-0.5">
               <MailWarning className="w-5 h-5" />
@@ -215,7 +215,7 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
             <form
               onSubmit={handleSubmit}
               data-breach-form="true"
-              className="rounded-2xl border border-[#E6DFD5] bg-[#FAF3E6] p-5 sm:p-6 space-y-4 shadow-xs"
+              className="rounded-2xl border border-[#E6DFD5] bg-[#F7EEDD] p-5 sm:p-6 space-y-4 shadow-xs"
               noValidate
             >
               <div className="space-y-2">
@@ -232,7 +232,7 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
                   autoComplete="off"
                   disabled={isChecking}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D3C9BC] bg-[#FAF7F2] text-base text-[#1B2540] placeholder:text-[#5E687B] disabled:opacity-65"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D3C9BC] bg-[#F7EEDD] text-base text-[#1B2540] placeholder:text-[#5E687B] disabled:opacity-65"
                 />
               </div>
 
@@ -342,7 +342,7 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
             <div
               role="status"
               data-breach-result="found"
-              className="rounded-2xl border border-[#E6DFD5] bg-[#FAF3E6] p-5 sm:p-6 space-y-5 shadow-xs"
+              className="rounded-2xl border border-[#E6DFD5] bg-[#F7EEDD] p-5 sm:p-6 space-y-5 shadow-xs"
             >
               {/* Summary Metrics with Plain Explanations */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -469,7 +469,7 @@ export const BreachCheckModal: React.FC<BreachCheckModalProps> = ({
           )}
 
           {/* Attribution Footer */}
-          <div className="rounded-xl border border-[#E6DFD5] bg-[#FAF3E6] px-4 py-3 text-sm text-[#4B5568]">
+          <div className="rounded-xl border border-[#E6DFD5] bg-[#F7EEDD] px-4 py-3 text-sm text-[#4B5568]">
             Breach data provided by{' '}
             <a
               href={XPOSEDORNOT_OFFICIAL_HOME_URL}

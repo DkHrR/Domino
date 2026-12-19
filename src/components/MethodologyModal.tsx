@@ -96,10 +96,10 @@ export const MethodologyModal: React.FC<MethodologyModalProps> = ({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-3xl max-h-[calc(100dvh-32px)] flex flex-col bg-[#FAF3E6] rounded-2xl border border-[#D3C9BC] shadow-2xl overflow-hidden text-[#1B2540]"
+        className="w-full max-w-3xl max-h-[calc(100dvh-32px)] flex flex-col bg-[#F7EEDD] rounded-2xl border border-[#D3C9BC] shadow-2xl overflow-hidden text-[#1B2540]"
       >
         {/* Fixed Header */}
-        <div className="shrink-0 bg-[#FAF3E6] border-b border-[#E6DFD5] px-5 py-4 flex items-center justify-between gap-3">
+        <div className="shrink-0 bg-[#F7EEDD] border-b border-[#E6DFD5] px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#E8F4F8] border border-[#A8D4E2] flex items-center justify-center text-[#0F6E8C] shrink-0">
               <BookOpen className="w-5 h-5" />
@@ -221,7 +221,7 @@ export const MethodologyModal: React.FC<MethodologyModalProps> = ({
                   <div
                     key={item.id}
                     data-methodology-service={item.id}
-                    className="rounded-xl border border-[#E6DFD5] bg-[#FAF3E6] overflow-hidden"
+                    className="rounded-xl border border-[#E6DFD5] bg-[#F7EEDD] overflow-hidden"
                   >
                     <button
                       type="button"

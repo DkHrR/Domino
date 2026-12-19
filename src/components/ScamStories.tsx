@@ -40,7 +40,7 @@ export const ScamStories: React.FC<ScamStoriesProps> = ({
     <section
       data-scam-stories="true"
       aria-label="How did it start?"
-      className="coach-card p-4 bg-[#FAF3E6] border-[#E6DFD5] space-y-3"
+      className="coach-card p-4 bg-[#F7EEDD] border-[#E6DFD5] space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

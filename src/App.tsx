@@ -466,7 +466,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3E8D8] text-[#1B2540]">
+    <div className="min-h-screen flex flex-col bg-[#E6D3B3] text-[#1B2540]">
       <div className="print:hidden">
         <Header
           selectedCount={selectedIds.length}
@@ -534,7 +534,7 @@ export const App: React.FC = () => {
             {attack !== null && (
               <div
                 data-mobile-sticky-bar="true"
-                className="lg:hidden sticky top-0 z-40 h-11 px-3 rounded-xl border border-[#E6DFD5] bg-[#FAF3E6]/95 backdrop-blur-sm flex items-center justify-between gap-2 shadow-sm transition-colors motion-reduce:transition-none whitespace-nowrap overflow-hidden"
+                className="lg:hidden sticky top-0 z-40 h-11 px-3 rounded-xl border border-[#E6DFD5] bg-[#F7EEDD]/95 backdrop-blur-sm flex items-center justify-between gap-2 shadow-sm transition-colors motion-reduce:transition-none whitespace-nowrap overflow-hidden"
               >
                 <div className="font-display font-bold text-sm text-[#1B2540] shrink-0">
                   <span className={cascade.blastRadius.accountsFallen > 0 ? 'text-[#9E2118] font-numeric' : 'text-[#14633E] font-numeric'}>
@@ -945,7 +945,7 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <footer className="w-full border-t border-[#E6DFD5] py-5 px-4 text-sm text-[#4B5568] bg-[#FAF3E6] print:hidden">
+      <footer className="w-full border-t border-[#E6DFD5] py-5 px-4 text-sm text-[#4B5568] bg-[#F7EEDD] print:hidden">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div>
             <span className="font-display font-bold text-[#1B2540]">Domino</span> ·{' '}

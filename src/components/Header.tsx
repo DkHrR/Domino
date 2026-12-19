@@ -105,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
   const aiDiagnosisText = !isTesting && selfTest ? getAiDiagnosis(selfTest) : '';
 
   return (
-    <header className="w-full border-b border-[#E6DFD5] bg-[#FAF3E6] backdrop-blur-sm shadow-[0_2px_12px_rgba(27,37,64,0.06)] lg:sticky lg:top-0 z-40 px-4 py-2 sm:px-6">
+    <header className="w-full border-b border-[#E6DFD5] bg-[#F7EEDD] backdrop-blur-sm shadow-[0_2px_12px_rgba(27,37,64,0.06)] lg:sticky lg:top-0 z-40 px-4 py-2 sm:px-6">
       {/* One-Line Notice on First AI Use */}
       {showAiNotice && (
         <div

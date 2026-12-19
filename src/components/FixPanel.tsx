@@ -259,7 +259,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
         </div>
 
         {activeBundles.length === 0 ? (
-          <div className="p-3 rounded-xl bg-[#FAF3E6] border border-[#E6DFD5] text-sm text-[#4B5568] text-center">
+          <div className="p-3 rounded-xl bg-[#F7EEDD] border border-[#E6DFD5] text-sm text-[#4B5568] text-center">
             No more bundles in this model's list reduce exposure for this scenario.
           </div>
         ) : (
@@ -282,7 +282,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   className={`coach-btn p-3 border text-left flex flex-col justify-between transition-all duration-250 motion-reduce:transition-none cursor-pointer ${
                     allActive
                       ? 'border-[#0F6E8C] bg-[#E8F4F8] shadow-sm'
-                      : 'border-[#E6DFD5] bg-[#F5ECDC] hover:border-[#0F6E8C] hover:bg-[#FAF3E6]'
+                      : 'border-[#E6DFD5] bg-[#F5ECDC] hover:border-[#0F6E8C] hover:bg-[#F7EEDD]'
                   }`}
                 >
                   <div>
@@ -402,7 +402,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   className={`p-3.5 rounded-2xl border flex flex-col justify-between transition-colors ${
                     isEnabled
                       ? 'border-[#9CD9BA] bg-[#EAF7F0]/60'
-                      : 'border-[#E6DFD5] bg-[#FAF3E6]'
+                      : 'border-[#E6DFD5] bg-[#F7EEDD]'
                   }`}
                 >
                   <div>
@@ -520,7 +520,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                             ? 'border-[#9CD9BA] bg-[#EAF7F0]/50'
                             : isGrouped
                               ? 'border-[#E6DFD5] bg-[#F5ECDC]/60'
-                              : 'border-[#E6DFD5] bg-[#FAF3E6]'
+                              : 'border-[#E6DFD5] bg-[#F7EEDD]'
                         }`}
                       >
                         <div className="flex-1 min-w-0">
@@ -575,7 +575,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                         ) : (
                           <div
                             data-whatsapp-recovery-question="true"
-                            className="p-3 rounded-2xl border border-[#A8D4E2] bg-[#FAF3E6] space-y-2"
+                            className="p-3 rounded-2xl border border-[#A8D4E2] bg-[#F7EEDD] space-y-2"
                           >
                             <div className="text-sm font-display font-bold text-[#1B2540]">
                               How is WhatsApp two-step verification set up?
@@ -628,7 +628,7 @@ export const FixPanel: React.FC<FixPanelProps> = ({
                   <div
                     key={group.key}
                     data-setting-group={group.serviceName}
-                    className="rounded-2xl border border-[#E6DFD5] bg-[#FAF3E6] p-3 space-y-3"
+                    className="rounded-2xl border border-[#E6DFD5] bg-[#F7EEDD] p-3 space-y-3"
                   >
                     <h4 className="font-display font-bold text-base text-[#1B2540]">
                       {group.serviceName}
